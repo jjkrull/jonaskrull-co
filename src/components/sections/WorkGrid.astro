@@ -189,15 +189,11 @@ import { t } from '@/i18n';
               )}
             </div>
 
-            <div class="card__view" aria-hidden="true">
-              <span class="card__view-pill">
-                {t.projects.view}
-                <Icon name="lucide:arrow-up-right" aria-hidden="true" />
-              </span>
-            </div>
-
             <div class="card__caption">
-              <span class="card__name">{project.data.title}</span>
+              <span class="card__name">
+                {project.data.title}
+                <Icon name="lucide:arrow-up-right" class="card__go" aria-hidden="true" />
+              </span>
             </div>
 
             <span class="card__meta label-mono">{project.data.discipline}</span>
@@ -377,54 +373,40 @@ import { t } from '@/i18n';
     );
   }
 
-  /* The pill follows the dissolve in by a beat and leaves at once. Same
-     near-zero resting opacity as the colour layer, for the same reason, and
-     it rises rather than scales so its raster scale never changes either.
-     It sits in the bottom-right corner, level with the project's name, so
-     it never covers the picture's subject: in the centre it sat right on
-     the laptop's screen (Hans's catch). */
-  .card__view {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding: 20px 22px;
-    pointer-events: none;
-    opacity: 0.001;
-    transform: translateY(12px);
-    will-change: opacity, transform;
+  /* No "View project" pill (10.12.2026: on small cards and phones the name
+     sat on top of it). A link-out arrow after the name says the card leads
+     on: it appears on hover, and stays on where there is no hover. */
+  .card__go {
+    display: inline-block;
+    width: 0.62em;
+    height: 0.62em;
+    margin-left: 0.14em;
+    vertical-align: 0.06em;
+    stroke-width: 2.25;
+    opacity: 0;
+    transform: translate(-4px, 4px);
     transition:
-      opacity 0.35s ease,
+      opacity 0.3s ease,
       transform 0.45s var(--ease-sw);
   }
 
-  .card:hover .card__view,
-  .card:focus-visible .card__view {
+  .card:hover .card__go,
+  .card:focus-visible .card__go {
     opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 0.5s ease 0.15s,
-      transform 0.7s var(--ease-sw) 0.15s;
+    transform: translate(0, 0);
   }
 
-  .card__view-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 14px 24px;
-    border-radius: var(--radius-full);
-    background: var(--ice-100);
-    color: var(--ink-950);
-    font-size: 15px;
-    font-weight: 600;
-    box-shadow: 0 10px 30px rgb(12 16 22 / 0.25);
+  @media (hover: none) {
+    .card__go {
+      opacity: 0.85;
+      transform: none;
+    }
   }
 
-  .card__view-pill :global(svg) {
-    width: 17px;
-    height: 17px;
-    stroke-width: 2;
+  @media (prefers-reduced-motion: reduce) {
+    .card__go {
+      transition: none;
+    }
   }
 
   /* Caption and meta chip sit on the image, so they stay light in both colour
@@ -461,10 +443,6 @@ import { t } from '@/i18n';
 
   .card[data-span='large'] .card__name {
     font-size: clamp(2.25rem, 3.4vw, 3.25rem);
-  }
-
-  .card[data-span='hero'] .card__view {
-    padding: 36px 40px;
   }
 
   .card[data-span='hero'] .card__caption {

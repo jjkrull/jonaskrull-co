@@ -20,6 +20,15 @@ interface Props {
 const { deep = false } = Astro.props;
 
 const year = new Date().getFullYear();
+/** First year of work, for the copyright span (10.12.2026: not since 2026). */
+const firstYear = 2017;
+// The large mark unfurls into the name on hover, like the header's (jk/ → jonas krull/).
+const markLetters = siteConfig.mark.replace(/\/$/, '');
+const nameWords = siteConfig.name.toLowerCase().split(/\s+/).filter(Boolean);
+const unfurl =
+  nameWords.length === markLetters.length && nameWords.every((w, i) => w[0] === markLetters[i].toLowerCase())
+    ? nameWords.map((w, i) => ({ seen: markLetters[i], hidden: w.slice(1) + (i < nameWords.length - 1 ? '\u00a0' : '') }))
+    : null;
 import { footer } from '@/config/theme.config';
 import { t } from '@/i18n';
 ---
@@ -35,7 +44,23 @@ import { t } from '@/i18n';
       <div class="flex items-start justify-between gap-10 max-[900px]:flex-col max-[900px]:gap-12">
         {/* The large mark is a link home, like the wordmark in the header. */}
         <a class="display-mark footer__mark" href="/" aria-label={t.footer.home(siteConfig.mark, siteConfig.name)}>
-          {siteConfig.mark}
+          {
+            unfurl ? (
+              <>
+                {unfurl.map((part) => (
+                  <>
+                    <span>{part.seen}</span>
+                    <span class="fmark__grow">
+                      <span class="fmark__hidden">{part.hidden}</span>
+                    </span>
+                  </>
+                ))}
+                <span>/</span>
+              </>
+            ) : (
+              siteConfig.mark
+            )
+          }
         </a>
 
         <nav class="flex flex-wrap gap-[72px] text-[15px] max-[900px]:gap-10" aria-label={t.footer.label}>
@@ -65,7 +90,7 @@ import { t } from '@/i18n';
       >
         {/* The small print together: the copyright and the legal pages (German, as the law asks). */}
         <span
-          >&copy; {year} {siteConfig.name} — {siteConfig.location} ·{' '}
+          >&copy; {firstYear}–{year} {siteConfig.name} — {siteConfig.location} ·{' '}
           <a class="footer__legal" href="/impressum" lang="de">Impressum</a> ·{' '}
           <a class="footer__legal" href="/datenschutz" lang="de">Datenschutz</a></span
         >
@@ -102,8 +127,41 @@ import { t } from '@/i18n';
     transition: opacity var(--transition-fast);
   }
 
-  .footer__mark:hover {
-    opacity: 0.8;
+  .footer__mark {
+    display: inline-flex;
+    white-space: nowrap;
+  }
+
+  /* 0fr → 1fr unrolls the letters to their own width, as in the header. */
+  .fmark__grow {
+    display: inline-grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 0.6s var(--ease-sw);
+  }
+
+  .fmark__hidden {
+    overflow: hidden;
+    min-width: 0;
+    opacity: 0;
+    transition: opacity 0.4s ease 0.05s;
+  }
+
+  /* Only where there is room for the whole name and a real hover. */
+  @media (hover: hover) and (min-width: 901px) {
+    .footer__mark:is(:hover, :focus-visible) .fmark__grow {
+      grid-template-columns: 1fr;
+    }
+
+    .footer__mark:is(:hover, :focus-visible) .fmark__hidden {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fmark__grow,
+    .fmark__hidden {
+      transition: none;
+    }
   }
 
   .footer__mark:focus-visible {

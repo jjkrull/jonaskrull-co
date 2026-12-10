@@ -99,6 +99,7 @@ const en = {
     title: 'Projects',
     view: 'View project',
     next: 'Next project',
+    more: 'More projects',
     seeAll: (n: number) => `See all ${n} projects`,
     seeProject: (title: string) => `View project: ${title}`,
     details: 'Project details',

@@ -304,7 +304,10 @@ export function mountRig(wrap: HTMLElement, canvas: HTMLCanvasElement) {
 
     // Hinweis für Besucher, verschwindet nach dem ersten Klick
     const hint = document.createElement('div');
-    hint.textContent = 'Klick auf einen Scheinwerfer: Flash';
+    // On a phone the first tap also switches on tilt steering (scene.ts).
+    hint.textContent = window.matchMedia('(pointer: coarse)').matches
+      ? 'Tap a light to flash it · tilt to steer'
+      : 'Click a light to flash it';
     Object.assign(hint.style, {
       position: 'absolute', top: '96px', left: '24px', zIndex: '3', padding: '6px 12px', borderRadius: '999px',
       font: '500 12px/1.2 ui-sans-serif, system-ui, sans-serif', color: '#e8e4ff', background: 'rgb(20 16 40 / 0.55)',

@@ -39,7 +39,7 @@ const plus = lucideBody('plus');
       services.map((service, i) => {
         const paras = [service.desc].flat();
         return (
-          <details class="svc__row" name="services" open={i === 0}>
+          <details class="svc__row" name="services" open={i === 0} id={`service-${service.num}`}>
             <summary class="svc__sum">
               <span class="svc__num label-mono">{service.num}</span>
               <h3 class="svc__title display-service m-0">{service.title.join(' ')}</h3>
@@ -304,3 +304,18 @@ const plus = lucideBody('plus');
     }
   }
 </style>
+
+<script>
+  // A link to one service (the list in the statement card, 10.12.2026) opens
+  // that row; the scroll itself is the site's in-page link handling.
+  function openService(hash: string) {
+    const row = hash.startsWith('#service-') ? document.getElementById(hash.slice(1)) : null;
+    if (row instanceof HTMLDetailsElement) row.open = true;
+  }
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#service-"]');
+    if (a) openService(a.getAttribute('href') ?? '');
+  });
+  document.addEventListener('astro:page-load', () => openService(location.hash));
+</script>
+

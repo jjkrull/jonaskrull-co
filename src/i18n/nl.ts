@@ -94,6 +94,7 @@ const nl: Dictionary = {
     title: 'Projecten',
     view: 'Bekijk project',
     next: 'Volgend project',
+    more: 'Meer projecten',
     seeAll: (n: number) => `Bekijk alle ${n} projecten`,
     seeProject: (title: string) => `Bekijk project: ${title}`,
     details: 'Over het project',

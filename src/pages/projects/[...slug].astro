@@ -12,6 +12,7 @@
  * it, then the next band pushes it out. That ties a caption to the pictures it
  * belongs to without repeating it above every one.
  */
+import MoreProjects from '@/components/site/MoreProjects.astro';
 import { getCollection, render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
@@ -51,12 +52,14 @@ export async function getStaticPaths() {
       // The next project in the split design (text left, picture right),
       // unless the project's `nextLayout` asks for the cinema.
       const nextLayout = project.data.nextLayout ?? 'split';
-      return { params: { slug: project.id }, props: { project, next, nextLayout } };
+      // A few more after the next one, for the row under it (MoreProjects).
+      const more = after.filter((c) => c !== project && c !== next && hasPicture(c)).slice(0, 3);
+      return { params: { slug: project.id }, props: { project, next, nextLayout, more, total: ring.length } };
     })
     .filter(({ props }) => !props.project.data.story);
 }
 
-const { project, next, nextLayout } = Astro.props;
+const { project, next, nextLayout, more, total } = Astro.props;
 
 // Band text is plain text, escaped, with **text** in bold and [text](url)
 // turned into a link:
@@ -243,7 +246,7 @@ import { t, upper } from '@/i18n';
         </div>
 
         <h1 class="case__title" style={`--len: ${title.length}`}>{title}</h1>
-        <p class="case__lede">{description}</p>
+        {/* No lede beside the title (10.12.2026): the text below tells it. */}
       </div>
 
       {/* --- facts: along the foot of the hero, over the picture on desktop */}
@@ -495,6 +498,8 @@ import { t, upper } from '@/i18n';
       )
     }
   </article>
+
+  <MoreProjects projects={more} total={total} />
 
   <Cta />
 </SiteLayout>
@@ -1163,7 +1168,7 @@ import { t, upper } from '@/i18n';
 
     .case__hero:has(.case__hero-picture) .case__hero-body {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 36ch);
+      grid-template-columns: minmax(0, 1fr);
       align-items: end;
       column-gap: 48px;
       padding-bottom: 48px;
@@ -1180,7 +1185,7 @@ import { t, upper } from '@/i18n';
       grid-column: 1;
       grid-row: 2;
       margin: 0;
-      font-size: min(9vw, 144px, calc((100vw - 96px - 36ch - 48px) / (var(--len, 10) * 0.52)));
+      font-size: min(9vw, 144px, calc((100vw - 96px) / (var(--len, 10) * 0.52)));
       line-height: 0.9;
     }
 

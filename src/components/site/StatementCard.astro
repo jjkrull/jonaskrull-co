@@ -30,6 +30,7 @@ const words = phrases.flatMap((phrase) =>
   phrase.text.split(' ').map((text) => ({ text, accent: Boolean(phrase.accent) }))
 );
 import { home } from '@/config/theme.config';
+import { services } from '@/config/services.config';
 ---
 
 <figure class:list={['stmt', surface && 'stmt--surface']} style={`--n: ${words.length}`}>
@@ -51,6 +52,25 @@ import { home } from '@/config/theme.config';
 
   {/* The way on to the About page, as a button so it is seen (Hans's
       choice): it replaced the signature row of name, role and place. */}
+  {/* What I do, by name only, beside the statement (10.12.2026): each
+      leads to its full description in the services section further down. */}
+  {
+    services.show && (
+      <nav class="stmt__svc" aria-label={services.title}>
+        <p class="stmt__svc-label label-mono">{services.title}</p>
+        <ul role="list">
+          {services.cards.map((card) => (
+            <li>
+              <a href={`#service-${card.num}`} data-scroll-target="#services">
+                <span class="stmt__svc-num label-mono">{card.num}</span>
+                {card.title.join(' ')}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
   <div class="stmt__foot">
     <ArrowFillButton href="/about" class="stmt__button">{home.statement.button}</ArrowFillButton>
   </div>
@@ -137,6 +157,111 @@ import { home } from '@/config/theme.config';
     --afb-fill-bg: var(--orbit-fill);
     --afb-fill-text: #fff;
     pointer-events: auto;
+  }
+
+  /* The services list: under the statement on a narrow card, a column of
+     its own on the right of a wide one. Links take clicks through the
+     overlay like the button, and light up with the foot. */
+  .stmt__svc {
+    opacity: var(--reel-foot, 1);
+    transition: opacity 0.12s linear;
+  }
+
+  .stmt__svc:focus-within {
+    opacity: 1;
+  }
+
+  .stmt__svc-label {
+    margin: 0 0 1.4cqh;
+    color: rgb(238 242 244 / 0.5);
+  }
+
+  .stmt__svc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stmt__svc a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--ice-100);
+    font-size: clamp(13px, 1.6cqi, 20px);
+    font-weight: 500;
+    text-decoration: none;
+    pointer-events: auto;
+    transition: color 0.2s ease;
+  }
+
+  .stmt__svc a:hover,
+  .stmt__svc a:focus-visible {
+    color: var(--statement-accent, var(--orbit-500));
+  }
+
+  .stmt__svc-num {
+    color: rgb(238 242 244 / 0.45);
+  }
+
+  /* A narrow card: the statement a size smaller, so the list and the
+     button still fit under it. */
+  @container (max-width: 759px) {
+    .stmt__text {
+      font-size: clamp(20px, calc(3.1cqi + 3.4cqh), 64px);
+    }
+
+    .stmt__svc-num {
+      display: none;
+    }
+  }
+
+  @container (min-width: 760px) {
+    .stmt {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 30cqi);
+      grid-template-rows: auto 1fr auto;
+      column-gap: 6cqi;
+    }
+
+    .stmt__label {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .stmt__quote {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: center;
+    }
+
+    .stmt__text {
+      font-size: clamp(22px, calc(2.9cqi + 3.6cqh), 88px);
+    }
+
+    .stmt__foot {
+      grid-column: 1;
+      grid-row: 3;
+    }
+
+    .stmt__svc {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: center;
+      padding-left: 4cqi;
+      border-left: 1px solid rgb(238 242 244 / 0.16);
+    }
+
+    .stmt__svc ul {
+      flex-direction: column;
+      gap: 2.2cqh;
+    }
+
+    .stmt__svc a {
+      font-size: clamp(15px, 1.5cqi, 22px);
+    }
   }
 
   .stmt .stmt__foot :global(.stmt__button:focus-visible) {

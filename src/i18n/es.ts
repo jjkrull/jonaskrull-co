@@ -94,6 +94,7 @@ const es: Dictionary = {
     title: 'Proyectos',
     view: 'Ver el proyecto',
     next: 'Siguiente proyecto',
+    more: 'Más proyectos',
     seeAll: (n: number) => `Ver los ${n} proyectos`,
     seeProject: (title: string) => `Ver el proyecto: ${title}`,
     details: 'Datos del proyecto',

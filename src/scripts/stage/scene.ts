@@ -50,6 +50,42 @@ export function mountScene(
   };
   window.addEventListener('pointermove', onMove, { passive: true });
 
+  // Touch screens: tilting the phone steers like the cursor (10.12.2026).
+  // Left/right tilt (gamma) is x; forward/back (beta) is y, measured from
+  // how the phone was held when the first reading came in, and re-centred
+  // slowly so a new grip becomes the new rest. iOS asks for permission, and
+  // only from a tap, so the first tap on the stage asks; elsewhere it starts
+  // at once. Needs a secure context (https).
+  const TILT = 28; // degrees of tilt for full travel
+  let rest: number | null = null;
+  const onTilt = (e: DeviceOrientationEvent) => {
+    if (e.beta == null || e.gamma == null) return;
+    const angle = (screen.orientation?.angle ?? 0) % 360;
+    // In landscape the axes swap.
+    let side = e.gamma;
+    let fwd = e.beta;
+    if (angle === 90) [side, fwd] = [e.beta, -e.gamma];
+    else if (angle === 270 || angle === -90) [side, fwd] = [-e.beta, e.gamma];
+    if (rest == null) rest = fwd;
+    rest += (fwd - rest) * 0.004;
+    target.set(side / TILT, -(fwd - rest) / TILT);
+    target.clampScalar(-1.4, 1.4);
+    lastMove = performance.now();
+  };
+  const touch = window.matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window;
+  const ask = (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }).requestPermission;
+  const onFirstTap = (e: MouseEvent) => {
+    // The stage may let clicks through (pointer-events), so test its box.
+    const r = wrap.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    window.removeEventListener('click', onFirstTap);
+    ask?.().then((state) => state === 'granted' && window.addEventListener('deviceorientation', onTilt), () => {});
+  };
+  if (touch && !reduced) {
+    if (typeof ask === 'function') window.addEventListener('click', onFirstTap);
+    else window.addEventListener('deviceorientation', onTilt);
+  }
+
   const resize = () => {
     const w = wrap.clientWidth;
     const h = wrap.clientHeight;
@@ -86,6 +122,8 @@ export function mountScene(
   return () => {
     cancelAnimationFrame(raf);
     window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('deviceorientation', onTilt);
+    window.removeEventListener('click', onFirstTap);
     ro.disconnect();
     io.disconnect();
     scene.traverse((o) => {

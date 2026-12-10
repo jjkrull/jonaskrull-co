@@ -31,7 +31,7 @@ import { t } from '@/i18n';
       grows to take it instead, never shorter than 42vh. */
   }
   <HeroVisual
-    class="hero__render h-[58vh] max-[700px]:h-auto max-[700px]:min-h-[42vh] max-[700px]:flex-1"
+    class="hero__render h-[58vh] max-[700px]:h-auto max-[700px]:min-h-[48vh] max-[700px]:flex-1"
   >
     <HeroScene />
     {
@@ -125,9 +125,11 @@ import { t } from '@/i18n';
      windows): on a 1440x900 screen about 60%, on a short laptop a little
      less (Hans's choice). Phones keep their own sizing. */
   @media (min-width: 701px) {
+    /* 64px over one screen (10.12.2026): a taller stage, the headline
+       starting a little lower. */
     .hero {
-      height: 100svh;
-      min-height: 600px;
+      height: calc(100svh + 64px);
+      min-height: 664px;
     }
 
     /* The panel is HeroVisual's own element, outside this file's scope. */

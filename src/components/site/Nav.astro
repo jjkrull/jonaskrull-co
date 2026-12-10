@@ -101,6 +101,23 @@ import { t } from '@/i18n';
           )
         }<span class="mark__seen mark__slash">/</span>
       </a>
+      {
+        /* On the first page of a visit the name stands in full for 5 s, then
+           rolls back into jk/ (10.12.2026). Inline so the full name is there
+           from the first paint; once per tab session, not on every page. */
+        unfurl && (
+          <script is:inline>
+            (() => {
+              const mark = document.currentScript?.previousElementSibling;
+              let seen = false;
+              try { seen = sessionStorage.getItem('mark-intro') === '1'; sessionStorage.setItem('mark-intro', '1'); } catch {}
+              if (!mark || seen) return;
+              mark.classList.add('is-full');
+              setTimeout(() => mark.classList.remove('is-full'), 5000);
+            })();
+          </script>
+        )
+      }
 
       {context && <span class="mark__context">{context}</span>}
     </div>
@@ -342,12 +359,14 @@ import { t } from '@/i18n';
   }
 
   .mark:hover .mark__grow,
-  .mark:focus-visible .mark__grow {
+  .mark:focus-visible .mark__grow,
+  .mark.is-full .mark__grow {
     grid-template-columns: 1fr;
   }
 
   .mark:hover .mark__hidden,
-  .mark:focus-visible .mark__hidden {
+  .mark:focus-visible .mark__hidden,
+  .mark.is-full .mark__hidden {
     opacity: 1;
   }
 
@@ -357,7 +376,8 @@ import { t } from '@/i18n';
     transition: transform 0.55s var(--ease-sw);
   }
 
-  .mark:hover .mark__slash {
+  .mark:hover .mark__slash,
+  .mark.is-full .mark__slash {
     transform: translateX(1px);
   }
 
