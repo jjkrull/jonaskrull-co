@@ -19,9 +19,27 @@
  */
 import HeroVisual from '@/components/site/HeroVisual.astro';
 import HeroScene from '@/components/site/HeroScene.astro';
+import { getImage } from 'astro:assets';
+import stageStill from '@/assets/hero/stage-still.png';
+import stageStillTall from '@/assets/hero/stage-still-tall.png';
 import { home } from '@/config/theme.config';
 import { rich } from '@/lib/rich';
 import { t } from '@/i18n';
+
+// The stage still, wide for desktop and portrait for phones (the live scene
+// frames the truss and crowd differently there, see the comment in the markup).
+const srcset = async (src: ImageMetadata, widths: number[]) =>
+  (
+    await Promise.all(
+      widths.map(async (width) => {
+        const img = await getImage({ src, width, format: 'webp', quality: 78 });
+        return `${img.src} ${width}w`;
+      })
+    )
+  ).join(', ');
+const stillWide = await srcset(stageStill, [640, 960, 1440, 2148]);
+const stillTall = await srcset(stageStillTall, [390, 764]);
+const stillFallback = await getImage({ src: stageStill, width: 1440, format: 'webp', quality: 78 });
 ---
 
 <section class="hero shell flex min-h-screen flex-col justify-end pt-24 pb-9 max-[700px]:pt-[84px] min-[701px]:pb-6">
@@ -33,6 +51,16 @@ import { t } from '@/i18n';
   <HeroVisual
     class="hero__render h-[58vh] max-[700px]:h-auto max-[700px]:min-h-[48vh] max-[700px]:flex-1"
   >
+    {
+      /* A still of the stage: what devices without a graphics chip keep
+        (scripts/gpu.ts), and what everyone sees until the live scene fades in
+        over it. Rendered from the scene itself (?force3d=1; 1440×900 at 1.5× and 390×844 at 2×), so the crowd sits where the live scene puts it. */
+    }
+    <picture>
+      <source media="(max-width: 700px)" srcset={stillTall} sizes="100vw" />
+      <source srcset={stillWide} sizes="100vw" />
+      <img src={stillFallback.src} alt="" class="hero__still" loading="eager" decoding="async" />
+    </picture>
     <HeroScene />
     {
       /* The panel dissolves into the page along its lower edge rather than
@@ -74,6 +102,15 @@ import { t } from '@/i18n';
 </section>
 
 <style>
+  .hero__still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
   /* A link in the introduction: the text's own colour, underlined, as the
      inline links elsewhere on the site. */
   .hero__foot :global(a) {
