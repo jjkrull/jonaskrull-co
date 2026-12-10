@@ -1,16 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-  <!-- Placeholder mark: ink square, ice wordmark. Swap for a drawn logo when
-       one exists - this uses live text, so it renders in the viewer's sans. -->
+  <!-- jk/ in Outfit 700 as outlines (same face as the nav wordmark), so it
+       looks the same without the font installed. Regenerate from the font
+       rather than editing the path by hand. -->
   <rect width="48" height="48" rx="10" fill="#0c1016"/>
-  <text
-    x="24"
-    y="25"
-    fill="#eef2f4"
-    font-family="Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    font-size="19"
-    font-weight="700"
-    letter-spacing="-1"
-    text-anchor="middle"
-    dominant-baseline="central"
-  >am/</text>
+  <path fill="#eef2f4" d="M11.97 36.46Q10.61 36.46 9.67 36.02Q8.72 35.57 8 34.75L10.43 32.31Q10.72 32.65 11.01 32.79Q11.31 32.93 11.69 32.93Q12.25 32.93 12.62 32.6Q13 32.26 13 31.57V18.43H16.92V31.52Q16.92 33.03 16.28 34.13Q15.63 35.23 14.52 35.85Q13.41 36.46 11.97 36.46ZM14.99 16.71Q14.07 16.71 13.47 16.08Q12.87 15.46 12.87 14.56Q12.87 13.64 13.47 13.02Q14.07 12.41 14.99 12.41Q15.92 12.41 16.51 13.02Q17.1 13.64 17.1 14.56Q17.1 15.46 16.51 16.08Q15.92 16.71 14.99 16.71ZM26.63 30.88 22.27 24.42 26.6 18.43H30.98L25.76 25.17L25.88 23.55L31.24 30.88ZM18.66 30.88V12.28H22.58V30.88ZM30.32 32.29 36.59 11.54H40L33.72 32.29Z"/>
 </svg>

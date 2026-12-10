@@ -12,13 +12,17 @@ export type BrakeZone = { id: ZoneId; a: number; b: number };
 
 /** Speed factor inside a zone is 1 − STRENGTH (0.6 → 40 % of the input). */
 const STRENGTH = 0.6;
+
+/** Zones that brake (10.12.2026: opening and closing the reel frame scroll freely). */
+const ACTIVE = new Set<ZoneId>(['fall', 'reise', 'work']);
+
 /** Soft edges, in viewport heights. */
 const RAMP = 0.06;
 
 let zones: BrakeZone[] = [];
 
 export function setBrakeZones(z: BrakeZone[]) {
-  zones = z;
+  zones = z.filter((zone) => ACTIVE.has(zone.id));
 }
 
 function scrollPos(): number {
