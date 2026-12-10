@@ -348,6 +348,13 @@ import { upper } from '@/i18n';
   }
 
 
+  /* Type and facts on their own layer above the fading picture (Safari). */
+  .cin__body,
+  .cin__ledger {
+    position: relative;
+    z-index: 1;
+  }
+
   .cin__body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 38ch);

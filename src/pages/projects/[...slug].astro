@@ -531,36 +531,35 @@ import { t, upper } from '@/i18n';
     object-fit: cover;
   }
 
-  /* The picture's arrival, the only motion in the hero: the label, title and
-     line above it stand still (Hans's choice). Once the picture has loaded
-     (scripts/motion/case.ts adds .is-in) it is unveiled from the bottom up,
-     like a curtain rising, while it settles from slightly larger; its glow
-     comes up after. The transition is on the arrived state only, as with
-     [data-reveal], so the hidden state applies at once. `scale` leaves the
-     picture's own `transform` alone. The clip's corners follow the card's
-     (--hero-clip-radius, set for the card layout below). */
-  .case__hero-img {
-    --hero-clip-radius: 0px;
-    clip-path: inset(0 0 0 0 round var(--hero-clip-radius));
-  }
-
+  /* The picture's arrival: a short fade once it has loaded
+     (scripts/motion/case.ts adds .is-in), so it never shows half-decoded.
+     Changed 10.12.2026 from Orbit's bottom-up wipe with a settling zoom:
+     after the page transition that read as the picture loading twice, and
+     Safari on macOS drew the animating picture over the title until the
+     wipe ended. The transition is on the arrived state only, so the hidden
+     state applies at once. */
   .case__hero:where(.is-in) .case__hero-img {
-    transition:
-      clip-path 1.25s cubic-bezier(0.76, 0, 0.24, 1),
-      scale 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.45s ease-out;
   }
 
   .case__hero:where(.is-in) .case__hero-glow {
-    transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.6s;
+    transition: opacity 0.8s ease-out 0.2s;
   }
 
   :global(html.js) .case__hero:not(.is-in) .case__hero-img {
-    clip-path: inset(100% 0 0 0 round var(--hero-clip-radius));
-    scale: 1.08;
+    opacity: 0;
   }
 
   :global(html.js) .case__hero:not(.is-in) .case__hero-glow {
     opacity: 0;
+  }
+
+  /* Type and facts on their own layer above the picture, so no browser
+     composites the picture over them while it fades in. */
+  .case__hero-body,
+  .case__ledger {
+    position: relative;
+    z-index: 1;
   }
 
   /* Type sits on the picture, so the picture is made safe for type rather than
