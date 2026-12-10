@@ -1,0 +1,197 @@
+# Sveltia CMS für jonaskrull.co. Jede Speicherung ist ein Commit auf main;
+# die GitHub Action baut und veröffentlicht die Seite danach (2–3 Minuten).
+# Anmeldung: „Mit Token anmelden“ und ein fein granuliertes GitHub-Token mit
+# Lese-/Schreibrecht auf Contents nur für dieses Repo (siehe README).
+backend:
+  name: github
+  repo: jjkrull/jonaskrull-co
+  branch: main
+  commit_messages:
+    create: 'inhalt: {{collection}} „{{slug}}“ angelegt'
+    update: 'inhalt: {{collection}} „{{slug}}“ geändert'
+    delete: 'inhalt: {{collection}} „{{slug}}“ gelöscht'
+    uploadMedia: 'inhalt: Bild {{path}} hochgeladen'
+    deleteMedia: 'inhalt: Bild {{path}} gelöscht'
+
+site_url: https://jonaskrull.co/
+display_url: https://jonaskrull.co/
+
+# Bilder liegen in src/assets (Astro-Bildpipeline); die Projektsammlung legt pro Projekt fest.
+media_folder: /src/assets
+public_folder: /src/assets
+
+# Leere optionale Felder nicht als '' ins Frontmatter schreiben
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: work
+    label: Projekte
+    label_singular: Projekt
+    description: Ein Projekt = eine Datei. Speist Startseiten-Raster, Projektübersicht und Projektseite.
+    folder: src/content/work
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} · {{discipline}}'
+    thumbnail: feature
+    sortable_fields:
+      fields: [order, title, year]
+      default:
+        field: order
+        direction: ascending
+    # Bilder je Projekt in src/assets/work/<dateiname>/, im Frontmatter relativ zum Eintrag
+    media_folder: /src/assets/work/{{filename}}
+    public_folder: ../../assets/work/{{filename}}
+    fields:
+      - { name: title, label: Titel, widget: string, maxlength: 60 }
+      - { name: discipline, label: Disziplin (Kartenlabel), widget: string, maxlength: 40 }
+      - { name: description, label: Kurzbeschreibung, widget: text, maxlength: 200, hint: 'Eine Zeile für Karten, Listen und Meta-Beschreibung.' }
+      - { name: client, label: Kunde, widget: string, required: false }
+      - { name: year, label: Jahr, widget: number, value_type: int, required: false }
+      - { name: services, label: Leistungen, widget: list, required: false }
+      - { name: feature, label: Kartenbild, widget: image, required: false }
+      - { name: pageHero, label: Hero-Bild der Projektseite, widget: image, required: false }
+      - { name: coverAlt, label: Alt-Text Bild, widget: string, required: false }
+      - { name: challenge, label: Warum / Ausgangslage, widget: text, required: false }
+      - { name: solution, label: Was ich gebaut habe / Nachsatz, widget: text, required: false, hint: 'Markdown-Links wie [Text](https://…) sind erlaubt.' }
+      - name: video
+        label: Videos
+        label_singular: Video
+        widget: list
+        required: false
+        collapsed: true
+        hint: Pfade unter /public (z. B. /videos/…mp4).
+        fields:
+          - { name: src, label: Videodatei, widget: string }
+          - { name: poster, label: Standbild, widget: string }
+          - { name: alt, label: Alt-Text, widget: string }
+          - { name: width, label: Breite, widget: number, value_type: int }
+          - { name: height, label: Höhe, widget: number, value_type: int }
+      - name: gallery
+        label: Galerie
+        label_singular: Bild
+        widget: list
+        required: false
+        summary: '{{fields.alt}}'
+        fields:
+          - { name: src, label: Bild, widget: image }
+          - { name: alt, label: Alt-Text, widget: string, required: false }
+      - { name: order, label: Reihenfolge, widget: number, value_type: int, default: 99, hint: Kleiner = weiter vorn; die Startseite zeigt die ersten. }
+      - { name: featured, label: Hervorgehoben, widget: boolean, default: false, required: false }
+      - name: nextLayout
+        label: Nächstes Projekt am Seitenende
+        widget: select
+        required: false
+        options:
+          - { label: 'Geteilt (Text links, Bild rechts)', value: split }
+          - { label: Kino (Bild über die Breite), value: cinema }
+      - { name: body, label: Text, widget: markdown, required: false }
+
+  - name: site
+    label: Seitentexte
+    description: Texte der Startseite und der Seite „Über mich“.
+    files:
+      - name: home
+        label: Startseite
+        file: src/content/site/home.json
+        format: json
+        fields:
+          - { name: title, label: Seitentitel (Browser-Tab), widget: string }
+          - name: hero
+            label: Hero
+            widget: object
+            fields:
+              - { name: line1, label: Zeile 1, widget: string, hint: 'Fett, z. B. „Lighting design“.' }
+              - name: line2
+                label: Zeile 2
+                widget: object
+                hint: 'Zeile 2 = Anfang + farbiger Teil, z. B. „and“ + „technical production“. Auf dem Handy kann sie selbst noch einmal umbrechen.'
+                fields:
+                  - { name: start, label: Anfang, widget: string }
+                  - { name: accent, label: Farbig, widget: string }
+              - { name: line3, label: Zeile 3, widget: string, hint: 'Hier landet der Lichtfleck, z. B. „for live events.“' }
+              - { name: intro, label: Einleitung, widget: text }
+          - name: reel
+            label: Showreel
+            widget: object
+            fields:
+              - { name: title, label: Überschrift, widget: string }
+              - { name: blurb, label: Text, widget: text }
+          - name: statement
+            label: Statement
+            widget: object
+            fields:
+              - { name: label, label: Label, widget: string }
+              - name: phrases
+                label: Satzteile
+                label_singular: Satzteil
+                widget: list
+                summary: '{{fields.text}}'
+                fields:
+                  - { name: text, label: Text, widget: string }
+                  - { name: accent, label: Akzent, widget: boolean, required: false }
+              - { name: button, label: Knopf, widget: string }
+          - name: projects
+            label: Projekte-Abschnitt
+            widget: object
+            fields:
+              - { name: title, label: Überschrift, widget: string }
+              - { name: blurb, label: Text, widget: text }
+      - name: about
+        label: Über mich
+        file: src/content/site/about.json
+        format: json
+        fields:
+          - { name: description, label: Meta-Beschreibung, widget: text }
+          - name: hero
+            label: Kopf
+            widget: object
+            fields:
+              - { name: title, label: Name, widget: string }
+              - { name: intro, label: Einleitung, widget: text }
+              - name: facts
+                label: Eckdaten
+                label_singular: Eckdatum
+                widget: list
+                summary: '{{fields.label}}: {{fields.value}}'
+                fields:
+                  - { name: label, label: Label, widget: string }
+                  - { name: value, label: Wert, widget: string }
+              - { name: photoAlt, label: Alt-Text Foto, widget: string, required: false }
+          - name: timeline
+            label: Stationen
+            widget: object
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: title, label: Überschrift, widget: string }
+              - name: items
+                label: Einträge
+                label_singular: Eintrag
+                widget: list
+                summary: '{{fields.year}} – {{fields.text}}'
+                fields:
+                  - { name: year, label: Jahr, widget: string }
+                  - { name: text, label: Text, widget: string }
+          - name: craft
+            label: Arbeitsweise
+            widget: object
+            fields:
+              - { name: title, label: Überschrift, widget: string }
+              - { name: accent, label: Akzent, widget: string }
+              - { name: lead, label: Vorspann, widget: text }
+              - { name: text, label: Text, widget: text }
+          - name: work
+            label: Projekte-Abschnitt
+            widget: object
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: title, label: Überschrift, widget: string }
+          - name: tools
+            label: Werkzeuge
+            widget: object
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: title, label: Überschrift, widget: string }
+              - { name: text, label: Text, widget: text }

@@ -1,0 +1,113 @@
+---
+/**
+ * Datenschutzerklärung
+ * URL: /datenschutz (alt: /privacy, Weiterleitung in astro.config.mjs)
+ *
+ * Abgeglichen mit dem Code am 10.12.2026:
+ *   Hosting     GitHub Pages (Server-Logs bei GitHub)
+ *   Cookies     keine; Hell/Dunkel in localStorage.theme (mit darkOnly: nichts)
+ *   Analyse     keine (Analytics.astro lädt nur mit PUBLIC_GA_MEASUREMENT_ID /
+ *               PUBLIC_GTM_ID; ist eine davon je gesetzt, muss diese Seite das sagen)
+ *   Schriften   lokal (@fontsource), Videos lokal (/videos), kein Fremd-Embed
+ *   Kontakt     nur per E-Mail (und WhatsApp, falls in site.config gesetzt)
+ *   /admin      lädt Sveltia CMS von unpkg.com, nur für die Pflege, nicht für Besucher
+ * Ändert sich davon etwas, diese Seite im selben Schritt anpassen.
+ */
+import LegalPage from '@/components/site/LegalPage.astro';
+import siteConfig from '@/config/site.config';
+import { darkOnly } from '@/config/theme.config';
+import { legal } from '@/config/legal.config';
+
+const mail = `mailto:${siteConfig.email}`;
+const missing = '[Anschrift fehlt – src/config/legal.config.ts]';
+const updated = new Date(legal.privacyUpdated).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<LegalPage title="Datenschutz" description="Datenschutzerklärung von jonaskrull.co: Hosting, Kontakt und Ihre Rechte nach der DSGVO."
+  blurb="Was diese Website mit Ihren Daten macht, und welche Rechte Sie haben."
+>
+  <p class="label-mono text-foreground-muted">Stand: {updated}</p>
+
+  <p>
+    Diese Seite erklärt, welche personenbezogenen Daten beim Besuch dieser Website verarbeitet
+    werden, wozu und auf welcher Grundlage. Die Website setzt keine Cookies, verwendet kein
+    Tracking und lädt keine Inhalte von fremden Servern.
+  </p>
+
+  <h2>Verantwortlicher</h2>
+  <p>
+    {legal.name}<br />
+    {legal.street ?? missing}<br />
+    {legal.city ?? ''}<br />
+    E-Mail: <a href={mail}>{siteConfig.email}</a>
+  </p>
+
+  <h2>Hosting und Server-Logs</h2>
+  <p>
+    Die Website wird über GitHub Pages ausgeliefert, einen Dienst der GitHub, Inc., 88 Colin P.
+    Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf einer Seite verarbeitet GitHub
+    technisch notwendige Daten wie Ihre IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse
+    sowie Angaben zu Browser und Betriebssystem, um die Seite auszuliefern und den Betrieb
+    abzusichern. Rechtsgrundlage ist mein berechtigtes Interesse an einer sicheren und
+    zuverlässigen Bereitstellung der Website (Art. 6 Abs. 1 lit. f DSGVO).
+  </p>
+  <p>
+    Dabei können Daten in die USA übermittelt werden. Die Übermittlung stützt sich auf den
+    Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO).
+    Näheres in der Datenschutzerklärung von GitHub:
+    <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement"
+      >GitHub General Privacy Statement</a
+    >.
+  </p>
+
+  <h2>Kontakt per E-Mail</h2>
+  <p>
+    Wenn Sie mir schreiben, verarbeite ich Ihre E-Mail-Adresse und den Inhalt Ihrer Nachricht,
+    um Ihre Anfrage zu beantworten. Rechtsgrundlage ist die Anbahnung oder Durchführung eines
+    Vertrags (Art. 6 Abs. 1 lit. b DSGVO) bzw. mein berechtigtes Interesse, Anfragen zu
+    beantworten (Art. 6 Abs. 1 lit. f DSGVO). Ich lösche die Nachrichten, wenn sie erledigt sind
+    und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+  </p>
+  {
+    siteConfig.whatsapp && (
+      <p>
+        Wenn Sie mich über WhatsApp kontaktieren, gelten zusätzlich die Datenschutzbestimmungen
+        von WhatsApp (Meta Platforms Ireland Ltd.). Der Link öffnet WhatsApp erst, wenn Sie ihn
+        anklicken.
+      </p>
+    )
+  }
+
+  <h2>Cookies und lokale Speicherung</h2>
+  {
+    darkOnly ? (
+      <p>Die Website setzt keine Cookies und speichert nichts in Ihrem Browser.</p>
+    ) : (
+      <p>
+        Die Website setzt keine Cookies. Wenn Sie zwischen heller und dunkler Darstellung
+        wechseln, merkt sich Ihr Browser diese Wahl im lokalen Speicher (localStorage). Diese
+        Angabe verlässt Ihr Gerät nicht und ist für die gewünschte Funktion unbedingt
+        erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
+      </p>
+    )
+  }
+
+  <h2>Schriften, Videos und Skripte</h2>
+  <p>
+    Schriften, Videos und Skripte liegen auf demselben Server wie die Website. Es werden keine
+    Inhalte von Drittanbietern wie Google Fonts, YouTube oder Analysediensten geladen.
+  </p>
+
+  <h2>Ihre Rechte</h2>
+  <p>
+    Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17),
+    Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch
+    gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Eine E-Mail an
+    <a href={mail}>{siteConfig.email}</a> genügt.
+  </p>
+  <p>
+    Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO),
+    zum Beispiel bei der für mich zuständigen Behörde: {legal.authority.name},
+    {legal.authority.address}, <a href={legal.authority.url}>{legal.authority.url.replace('https://', '')}</a>.
+  </p>
+</LegalPage>

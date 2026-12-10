@@ -1,0 +1,56 @@
+---
+/**
+ * Impressum (§ 5 DDG, § 18 Abs. 2 MStV)
+ * URL: /impressum
+ * Angaben aus src/config/legal.config.ts.
+ */
+import LegalPage from '@/components/site/LegalPage.astro';
+import siteConfig from '@/config/site.config';
+import { legal } from '@/config/legal.config';
+
+const missing = '[Anschrift fehlt – src/config/legal.config.ts]';
+---
+
+<LegalPage title="Impressum" description="Impressum von jonaskrull.co: Anbieter und Kontakt nach § 5 DDG."
+  blurb="Anbieterkennzeichnung nach § 5 DDG."
+>
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    {legal.name}<br />
+    {legal.street ?? missing}<br />
+    {legal.city ?? ''}
+  </p>
+
+  <h2>Kontakt</h2>
+  <p>
+    E-Mail: <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+    {
+      legal.phone && (
+        <>
+          <br />
+          Telefon: {legal.phone}
+        </>
+      )
+    }
+  </p>
+
+  {
+    legal.vatId && (
+      <>
+        <h2>Umsatzsteuer-ID</h2>
+        <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {legal.vatId}</p>
+      </>
+    )
+  }
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>
+    {legal.name}, Anschrift wie oben.
+  </p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>
+    Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer
+    Verbraucherschlichtungsstelle teilzunehmen.
+  </p>
+</LegalPage>

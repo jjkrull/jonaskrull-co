@@ -1,0 +1,965 @@
+---
+/**
+ * Nav
+ *
+ * A wordmark, a theme toggle and a menu control. Transparent over the hero,
+ * frosted-solid once you scroll past it.
+ *
+ * The wordmark unfurls on hover: the name is already hiding inside the
+ * mark (am/: a-lex m-organ), so the missing letters grow out from between the two
+ * visible ones rather than a second label fading in beside them.
+ *
+ * The menu control is the word "Menu" in the bar's text colour ("Close"
+ * while the menu is open), beside the theme toggle (ThemeToggle.astro), a two-state sun/moon button,
+ * and the home icon. darkOnly in config/theme.config leaves the toggle out.
+ */
+import { Icon } from 'astro-icon/components';
+import { getNavItems } from '@/config/nav.config';
+import siteConfig from '@/config/site.config';
+import ThemeToggle from '@/components/site/ThemeToggle.astro';
+import { darkOnly } from '@/config/theme.config';
+
+interface Props {
+  /**
+   * Whose page this is — a client name, set after the wordmark's slash so the
+   * nav reads "hm/ cirries". Only the work case studies pass one.
+   */
+  context?: string;
+  /**
+   * The bar is sitting over a dark full-bleed image rather than the page
+   * ground, so the ink wordmark would disappear into it until the bar frosts
+   * on scroll.
+   */
+  overMedia?: boolean;
+  /**
+   * The page itself is on ink (a client story), so once the bar frosts it
+   * must frost to ink rather than the page ground, in either colour scheme.
+   */
+  tone?: 'dark';
+  /**
+   * The menu's own colour. Ink pours a dark sheet over the page in either
+   * scheme; light lays a sheet of the page ground over a dimmed page.
+   */
+  menuTone?: 'ink' | 'light';
+  /**
+   * A reading-progress line along the bottom of the bar, filling in brand
+   * violet as the reader scrolls, as in Astro Rocket. Blog posts set it.
+   */
+  progress?: boolean;
+}
+
+const { context, overMedia = false, tone, menuTone = 'light', progress = false } = Astro.props;
+
+const items = getNavItems();
+
+// The wordmark unfurls into the name: each letter of the mark before the
+// slash is the first letter of a word of the name (am/ → Alex Morgan). If
+// they don't match, the mark stays as it is.
+const markLetters = siteConfig.mark.replace(/\/$/, '');
+const nameWords = siteConfig.name.toLowerCase().split(/\s+/).filter(Boolean);
+const unfurl =
+  nameWords.length === markLetters.length &&
+  nameWords.every((word, i) => word[0] === markLetters[i].toLowerCase())
+    ? nameWords.map((word, i) => ({ seen: markLetters[i], hidden: word.slice(1) + (i < nameWords.length - 1 ? '\u00a0' : '') }))
+    : null;
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href + '/'));
+import { t } from '@/i18n';
+---
+
+<header
+  class="sw-nav"
+  id="sw-nav"
+  data-menu-open="false"
+  data-menu-tone={menuTone}
+  data-over-media={overMedia ? '' : undefined}
+  data-tone={tone}
+>
+  <div class="sw-nav__inner shell">
+    {
+      /* The context sits outside the anchor deliberately: the wordmark goes
+        home, and a client name that quietly did the same would be a trap. */
+    }
+    <div class="sw-nav__brand">
+      {/* The name starts with what is on screen, "hm/", so voice control
+          ("click hm") finds the link (WCAG 2.5.3, axe:
+          label-content-name-mismatch). The pieces sit flush, with no
+          whitespace between them: spaces made the visible text "h m". */}
+      <a href="/" class="mark" aria-label={t.footer.home(siteConfig.mark, siteConfig.name)}
+        >{
+          unfurl ? (
+            unfurl.map((part) => (
+              <>
+                <span class="mark__seen">{part.seen}</span>
+                <span class="mark__grow">
+                  <span class="mark__hidden">{part.hidden}</span>
+                </span>
+              </>
+            ))
+          ) : (
+            <span class="mark__seen">{markLetters}</span>
+          )
+        }<span class="mark__seen mark__slash">/</span>
+      </a>
+
+      {context && <span class="mark__context">{context}</span>}
+    </div>
+
+    <div class="sw-nav__actions">
+      {!darkOnly && <ThemeToggle />}
+      {/* A home icon beside Menu, in the bar's text colour (Hans's choice). */}
+      <a
+        class="sw-nav__home"
+        href="/"
+        aria-label={t.nav.homeLabel}
+        aria-current={path === '/' ? 'page' : undefined}
+      >
+        <Icon name="lucide:house" aria-hidden="true" />
+      </a>
+      <button
+        class="burger"
+        id="sw-nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="sw-menu"
+      >
+        {/* The word, in the bar's text colour, in place of the two rules: "Menu",
+            and "Close" while the menu is open. Screen readers get the
+            label below instead. */}
+        <span class="burger__word" aria-hidden="true">
+          <span class="burger__word-open">{t.nav.menu}</span>
+          <span class="burger__word-close">{t.nav.close}</span>
+        </span>
+        <span class="sr-only" id="sw-nav-toggle-label" data-open={t.nav.openMenu} data-close={t.nav.closeMenu}>{t.nav.openMenu}</span>
+      </button>
+    </div>
+  </div>
+  {progress && <div class="sw-nav__progress" id="sw-nav-progress" aria-hidden="true"></div>}
+</header>
+
+{
+  /* The strip of page left showing under the sheet. Dimmed a touch, and a
+    click on it closes the menu — it is a button, so it says so. */
+}
+<button
+  class="sw-menu__scrim"
+  id="sw-menu-scrim"
+  type="button"
+  tabindex="-1"
+  aria-label={t.nav.closeMenu}
+  data-tone={menuTone}
+  inert></button>
+
+{
+  /* The menu is a card of ink poured from the top: as tall as what is in
+    it, capped so the page keeps showing beneath, with a liquid underside
+    drawn on the canvas strip (src/scripts/menu-edge.ts). data-edge switches
+    to the stylesheet's still scalloped edge when the engine cannot run. */
+}
+<div
+  class:list={['sw-menu', menuTone === 'ink' && 'invert-section']}
+  id="sw-menu"
+  data-state="closed"
+  data-edge="live"
+  data-tone={menuTone}
+  inert
+>
+  {
+    /* The sheet's colour lives on this layer, not on the sheet itself. The
+      liquid edge's canvas hangs below the sheet's box, which stretches the
+      sheet's compositor layer down over it; while the menu links' hover
+      transitions relayout the sheet, the compositor fills tiles it has not
+      rastered yet with the layer's own background colour — a flat band of
+      sheet under the wave, over the scrim, that comes and goes with the
+      cursor. A transparent sheet has no colour to fill with. */
+  }
+  <div class="sw-menu__fill" aria-hidden="true"></div>
+  <div class="sw-menu__inner shell">
+    <nav class="sw-menu__nav" aria-label={t.nav.main}>
+      <ul class="sw-menu__list">
+        {
+          items.map((item) => (
+            <li class="sw-menu__item">
+              <a
+                class="sw-menu__link"
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                <Icon name="fa6-solid:arrow-right-long" class="sw-menu__arrow" aria-hidden="true" />
+                <span class="sw-menu__label">{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      /* The quiet column: what the studio is, how to reach it, where it is.
+        Body and mono sizes against the display type on the left. */
+    }
+    <aside class="sw-menu__aside">
+      <p class="sw-menu__blurb">
+        {siteConfig.description}
+      </p>
+      <div class="sw-menu__contact">
+        <a href={'mailto:' + siteConfig.email}>
+          <Icon name="fa6-solid:envelope" aria-hidden="true" />
+          {siteConfig.email}
+        </a>
+      </div>
+      <div class="sw-menu__meta label-mono">
+        <Icon name="fa6-solid:location-dot" aria-hidden="true" />
+        {siteConfig.location}
+      </div>
+    </aside>
+  </div>
+
+  <canvas class="sw-menu__edge" id="sw-menu-edge" aria-hidden="true"></canvas>
+</div>
+
+<style>
+  /* The bar spans the viewport so the frosted background reaches both edges;
+     its contents are held to the same shell as the page. */
+  .sw-nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    padding-block: 22px;
+    /* No will-change here: a fixed element already composites on its own
+       layer, and the bar never animates transform. Pinning a second hint just
+       kept a full-width layer resident for nothing. */
+    color: var(--color-foreground);
+    background: transparent;
+    animation: sw-fadein 1s 0.9s both;
+    transition:
+      background 0.4s ease,
+      box-shadow 0.4s ease,
+      padding 0.4s ease,
+      color 0.3s ease;
+  }
+
+  .sw-nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Over a dark hero the bar borrows the ice palette — the burger draws from
+     currentColor, so one declaration carries both. Once .is-scrolled frosts the
+     bar with the page ground, the normal colours are correct again. */
+  .sw-nav[data-over-media]:not(.is-scrolled) {
+    color: var(--ice-100);
+  }
+
+  .sw-nav[data-over-media]:not(.is-scrolled) .mark__context {
+    color: var(--nav-context-on-media);
+  }
+
+  /* A page on ink: the bar reads its colours from the story, not the page
+     ground. The variables are remapped on the bar itself so the existing
+     rules below need no second copy. */
+  .sw-nav[data-tone='dark'] {
+    --color-background: var(--ink-950);
+    --color-foreground: var(--ice-100);
+    --color-border: var(--border-invert);
+    --nav-context: var(--nav-context-on-media);
+  }
+
+  .sw-nav.is-scrolled {
+    padding-block: 14px;
+    background: color-mix(in srgb, var(--color-background) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--color-border);
+  }
+
+  /* Over the open sheet the bar goes transparent again and takes the
+     sheet's colour: ice over ink, ink over a light sheet. */
+  .sw-nav[data-menu-open='true'] {
+    background: transparent;
+    box-shadow: none;
+    color: var(--on-invert);
+  }
+
+  .sw-nav[data-menu-open='true'][data-menu-tone='light'] {
+    color: var(--color-foreground);
+  }
+
+  /* --- wordmark --------------------------------------------------------- */
+
+  .sw-nav__brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .mark {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  /* Whose page this is. Lighter than the wordmark and in the one accent the
+     site allows itself, so it reads as a second voice rather than more brand.
+     Retune --nav-context in themes/southwell.css. */
+  .mark__context {
+    /* If anything has to give, it is the client name, never the wordmark. */
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-transform: var(--display-case);
+    color: var(--nav-context);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* 0fr to 1fr on a grid column animates to the content's own width — the
+     letters genuinely unroll rather than sliding a fixed distance. */
+  .mark__grow {
+    display: inline-grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 0.55s var(--ease-sw);
+  }
+
+  .mark__hidden {
+    overflow: hidden;
+    min-width: 0;
+    opacity: 0;
+    transition: opacity 0.35s ease 0.05s;
+  }
+
+  .mark:hover .mark__grow,
+  .mark:focus-visible .mark__grow {
+    grid-template-columns: 1fr;
+  }
+
+  .mark:hover .mark__hidden,
+  .mark:focus-visible .mark__hidden {
+    opacity: 1;
+  }
+
+  .mark__slash {
+    /* The slash leads the reveal slightly, so it reads as being pushed along
+       by the letters rather than sitting still while they appear. */
+    transition: transform 0.55s var(--ease-sw);
+  }
+
+  .mark:hover .mark__slash {
+    transform: translateX(1px);
+  }
+
+  /* --- menu control ----------------------------------------------------- */
+
+  .sw-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  /* The home icon: the toggle's old place and look, no ring, the bar's
+     own text colour, a soft disc on hover. */
+  .sw-nav__home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    color: inherit;
+    transition: background-color var(--transition-fast);
+  }
+
+  .sw-nav__home:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .sw-nav__home:focus-visible {
+    outline: 2px solid var(--hero-accent, var(--orbit-600));
+    outline-offset: 3px;
+  }
+
+  .sw-nav__home :global(svg) {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* The word in the bar's own text colour, as the template's control was:
+     black in light mode, white in dark and wherever the bar sits on ink
+     (it inherits the ice palette there). */
+  .burger {
+    --menu-word: currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    margin-right: -12px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  .burger:hover {
+    background: color-mix(in srgb, var(--menu-word) 12%, transparent);
+  }
+
+  .burger:focus-visible {
+    outline: 2px solid var(--menu-word);
+    outline-offset: 2px;
+  }
+
+  /* Both words share one cell, so the button keeps the width of the wider
+     one and nothing beside it shifts when it switches. */
+  .burger__word {
+    display: grid;
+  }
+
+  .burger__word > span {
+    grid-area: 1 / 1;
+    text-align: right;
+    transition: opacity 0.2s ease;
+  }
+
+  .burger__word-close,
+  .sw-nav[data-menu-open='true'] .burger__word-open {
+    opacity: 0;
+  }
+
+  .sw-nav[data-menu-open='true'] .burger__word-close {
+    opacity: 1;
+  }
+
+  /* --- the menu ------------------------------------------------------- */
+
+  /* A card of ink poured from the top. As tall as what is in it, capped so
+     the page keeps showing beneath; no fade — ink arrives, it does not
+     appear. --edge-overlap is how far the liquid edge's canvas reaches back
+     up over the sheet so the join is under ink. */
+  .sw-menu {
+    --edge-overlap: 44px;
+    --edge-height: 130px;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 55;
+    max-height: 58vh;
+    max-height: 58svh;
+    padding: calc(var(--sw-nav-h, 84px) + 16px) 0 44px;
+    /* Transparent on purpose: the colour is .sw-menu__fill's, see the
+       markup. The edge script reads its ink off that layer too. */
+    background: transparent;
+    color: var(--color-foreground);
+    visibility: hidden;
+    transform: translateY(-104%);
+    transition:
+      transform 0.6s cubic-bezier(0.4, 0.7, 0.15, 1),
+      visibility 0s 0.6s;
+  }
+
+  .sw-menu[data-state='open'] {
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 0.7s cubic-bezier(0.2, 0.9, 0.2, 1),
+      visibility 0s;
+    /* Held on its own layer for as long as it is down, so a hover on a link
+       cannot rebuild the layer (and re-raster the sheet) under the canvas. */
+    will-change: transform;
+  }
+
+  .sw-menu__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--menu-sheet, var(--color-background));
+  }
+
+  /* In dark mode, the same order as in light: the sheet lighter than the
+     veil under it (Hans's choice). The sheet lifts two steps off the ink
+     page and the veil goes deep grey, where it used to wash the
+     dark page lighter than the sheet. The wave reads the fill's colour
+     each time the menu opens (scripts/menu-edge.ts). */
+  :global(.dark) .sw-menu:not(.invert-section) {
+    --menu-sheet: var(--ink-800);
+  }
+
+  /* The words come up once, together, just behind the sheet. */
+  .sw-menu__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr minmax(240px, 320px);
+    align-items: end;
+    gap: 48px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  .sw-menu[data-state='open'] .sw-menu__inner {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s ease 0.28s,
+      transform 0.6s var(--ease-sw) 0.28s;
+  }
+
+  .sw-menu__list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sw-menu__link {
+    display: grid;
+    grid-template-columns: 28px auto;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 0;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* The arrow is the reward for hovering: it is not there until the row is
+     hovered, then it arrives from the left, turned to point up and out, as
+     the word steps right to make room. */
+  .sw-menu__arrow {
+    width: 20px;
+    height: 20px;
+    color: var(--color-foreground);
+    opacity: 0;
+    transform: translateX(-10px) rotate(-45deg);
+    transition:
+      opacity 0.25s ease,
+      transform 0.45s var(--ease-sw);
+  }
+
+  .sw-menu__link:hover .sw-menu__arrow,
+  .sw-menu__link:focus-visible .sw-menu__arrow {
+    opacity: 1;
+    transform: translateX(0) rotate(-45deg);
+    transition:
+      opacity 0.3s ease 0.05s,
+      transform 0.5s var(--ease-sw);
+  }
+
+  .sw-menu__label {
+    /* Only as wide as the word: the hover drip is placed under its centre. */
+    justify-self: start;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: clamp(40px, 4.4vw, 56px);
+    line-height: 1.02;
+    letter-spacing: var(--display-tracking);
+    text-transform: var(--display-case);
+    transition:
+      transform 0.5s var(--ease-sw),
+      font-weight 0.35s var(--ease-sw),
+      font-stretch 0.35s var(--ease-sw),
+      letter-spacing 0.35s var(--ease-sw),
+      color 0.3s ease;
+  }
+
+  .sw-menu__link:hover .sw-menu__label,
+  .sw-menu__link:focus-visible .sw-menu__label {
+    transform: translateX(12px);
+  }
+
+  /* Hover and the current page narrow and lighten the word — the emphasis
+     move the headlines use, not an underline and not an arrow. */
+  .sw-menu__link:hover .sw-menu__label,
+  .sw-menu__link:focus-visible .sw-menu__label,
+  .sw-menu__link[aria-current='page'] .sw-menu__label {
+    font-style: var(--display-em-style);
+    font-weight: var(--display-em-weight);
+    font-stretch: var(--display-em-stretch);
+    letter-spacing: var(--display-em-tracking);
+  }
+
+  .sw-menu__aside {
+    display: grid;
+    gap: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-foreground-secondary);
+  }
+
+  .sw-menu__blurb {
+    margin: 0;
+    max-width: 30ch;
+  }
+
+  .sw-menu__contact {
+    display: grid;
+    gap: 4px;
+  }
+
+  .sw-menu__contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .sw-menu__contact a:hover {
+    color: var(--color-foreground-secondary);
+  }
+
+  .sw-menu__contact :global(svg),
+  .sw-menu__meta :global(svg) {
+    width: 14px;
+    height: 14px;
+    color: var(--color-foreground-muted);
+  }
+
+  .sw-menu__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-foreground-muted);
+  }
+
+  .sw-menu__edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - var(--edge-overlap));
+    width: 100%;
+    height: var(--edge-height);
+    pointer-events: none;
+  }
+
+  /* Without the engine: a still, gently scalloped edge. */
+  .sw-menu[data-edge='static'] .sw-menu__edge {
+    display: none;
+  }
+
+  .sw-menu[data-edge='static']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 26px;
+    background: radial-gradient(circle at 50% 0, var(--menu-sheet, var(--color-background)) 58%, transparent 60%) 0 0 /
+      64px 26px repeat-x;
+  }
+
+  .sw-menu__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 54;
+    padding: 0;
+    border: 0;
+    /* The template's own grey veil over the page under the menu. */
+    background: rgb(12 16 22 / 0.34);
+    opacity: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transition:
+      opacity 0.45s ease,
+      visibility 0s 0.45s;
+  }
+
+  /* A light sheet needs a darker page under it to stand off from. */
+  .sw-menu__scrim[data-tone='light'] {
+    background: rgb(12 16 22 / 0.5);
+  }
+
+  /* Dark mode: a deeper veil, so the sheet still reads lighter than the
+     page under it, in the neutral ink so it adds no blue to the page. */
+  :global(.dark) .sw-menu__scrim {
+    background: rgb(14 14 14 / 0.72);
+  }
+
+  .sw-menu__scrim[data-state='open'] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.6s ease 0.05s,
+      visibility 0s;
+  }
+
+  @media (max-width: 700px) {
+    /* On a phone the sheet is as tall as what it holds, and its foot clears
+       the liquid edge, which overlaps the sheet by --edge-overlap: a fixed
+       share of the screen and a 36px foot left the location under it. */
+    .sw-menu {
+      max-height: none;
+      padding-bottom: calc(var(--edge-overlap) + 20px);
+    }
+
+    .sw-menu__inner {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .sw-menu__label {
+      font-size: clamp(34px, 9.5vw, 44px);
+    }
+  }
+
+  /* The unfurl is decorative; without motion the mark simply stays as hm/. */
+  @media (prefers-reduced-motion: reduce) {
+    .mark__grow,
+    .mark__hidden,
+    .mark__slash,
+    .burger__word > span {
+      transition: none;
+    }
+  }
+
+  /* Reading progress (blog posts): a 2px line on the bar's bottom edge,
+     scaled from the left by the script below. transform, not width, so
+     each frame is a composite rather than a layout. */
+  .sw-nav__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--hero-accent, var(--orbit-600));
+    transform: scaleX(var(--read, 0));
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  :global(.dark) .sw-nav__progress {
+    background: var(--orbit-on-dark);
+  }
+
+  /* Out of the way while the menu is open. */
+  .sw-nav[data-menu-open='true'] .sw-nav__progress {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  import { createMenuEdge } from '@/scripts/menu-edge';
+
+  function initNav() {
+    const nav = document.getElementById('sw-nav');
+    const toggle = document.getElementById('sw-nav-toggle');
+    const menu = document.getElementById('sw-menu');
+
+    if (!nav || !toggle || !menu) return;
+
+    const label = document.getElementById('sw-nav-toggle-label');
+    const scrim = document.getElementById('sw-menu-scrim');
+    const list = menu.querySelector<HTMLElement>('.sw-menu__list');
+    let open = false;
+    let scrolled = false;
+
+    // The liquid underside. Reduced motion or no WebGL gets the stylesheet's
+    // still edge instead.
+    const edgeCanvas = document.getElementById('sw-menu-edge');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const edge =
+      edgeCanvas instanceof HTMLCanvasElement && !reduced
+        ? createMenuEdge({
+            canvas: edgeCanvas,
+            sheet: menu,
+            paint: menu.querySelector<HTMLElement>('.sw-menu__fill'),
+            overlap: parseFloat(getComputedStyle(menu).getPropertyValue('--edge-overlap')) || 44,
+          })
+        : null;
+    if (!edge?.supported) menu.dataset.edge = 'static';
+    let edgeStop = 0;
+
+    /* The bar is fixed, so anything that wants to sit clear of it — the sticky
+       band headings on a case study, for one — needs to know how tall it is,
+       and only the browser knows that once the display font has loaded. */
+    const publishHeight = () => {
+      document.documentElement.style.setProperty(
+        '--sw-nav-h',
+        `${Math.round(nav.getBoundingClientRect().height)}px`
+      );
+    };
+    publishHeight();
+    // One measurement per frame at most, however fast resize events arrive.
+    let resizeRaf = 0;
+    const onResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        publishHeight();
+      });
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    if (document.fonts?.ready) void document.fonts.ready.then(publishHeight);
+    // The bar is shorter once it frosts. Measure when that transition has
+    // finished rather than inside the scroll handler: reading layout and
+    // writing to <html> mid-scroll forces a reflow in the same frame the
+    // frost switches on.
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === nav && event.propertyName.startsWith('padding')) publishHeight();
+    };
+    nav.addEventListener('transitionend', onTransitionEnd);
+
+    const setOpen = (next: boolean) => {
+      open = next;
+      nav.dataset.menuOpen = String(next);
+      menu.dataset.state = next ? 'open' : 'closed';
+      toggle.setAttribute('aria-expanded', String(next));
+      if (label) label.textContent = (next ? label.dataset.close : label.dataset.open) ?? '';
+
+      // inert keeps the closed overlay out of the tab order and the
+      // accessibility tree — visibility: hidden alone would not.
+      if (next) menu.removeAttribute('inert');
+      else menu.setAttribute('inert', '');
+      if (scrim) {
+        scrim.dataset.state = next ? 'open' : 'closed';
+        if (next) scrim.removeAttribute('inert');
+        else scrim.setAttribute('inert', '');
+      }
+
+      // The edge runs while the sheet is down, and for as long as it takes
+      // the sheet to lift back out of view, so the drips stretch with it.
+      if (edge?.supported) {
+        window.clearTimeout(edgeStop);
+        if (next) edge.start();
+        else edgeStop = window.setTimeout(() => edge.stop(), 800);
+      }
+
+      document.documentElement.style.overflow = next ? 'hidden' : '';
+
+      // Anything drawing under the sheet — the hero, the reel — can rest
+      // while it is up. Flagged on <html> and announced.
+      document.documentElement.dataset.menuOpen = String(next);
+      document.dispatchEvent(new CustomEvent('sw:menu', { detail: { open: next } }));
+
+      if (next) {
+        const first = menu.querySelector('a');
+        if (first instanceof HTMLElement) first.focus();
+      }
+    };
+
+    const onScroll = () => {
+      const next = window.scrollY > 60;
+      if (next === scrolled) return;
+      scrolled = next;
+      nav.classList.toggle('is-scrolled', next);
+    };
+
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        toggle.focus();
+      }
+    };
+
+    // The edge listens to the list (a drip forms under the hovered item) and
+    // to the cursor (the ink leans toward it near the edge).
+    const onListOver = (event: Event) => {
+      const link = (event.target as HTMLElement | null)?.closest('.sw-menu__link');
+      if (!(link instanceof HTMLElement)) return;
+      const r =
+        link.querySelector('.sw-menu__label')?.getBoundingClientRect() ??
+        link.getBoundingClientRect();
+      edge?.setHover(r.left + r.width / 2);
+    };
+    const onListOut = (event: Event) => {
+      const to = (event as MouseEvent).relatedTarget as Node | null;
+      if (list && to && list.contains(to)) return;
+      edge?.setHover(null);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (open) edge?.setPointer(event.clientX, event.clientY);
+    };
+    const onPointerLeave = () => edge?.setPointer(null, null);
+    const onScrim = () => setOpen(false);
+
+    toggle.addEventListener('click', () => setOpen(!open));
+    scrim?.addEventListener('click', onScrim);
+    list?.addEventListener('pointerover', onListOver);
+    list?.addEventListener('pointerout', onListOut);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('mouseleave', onPointerLeave);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('keydown', onKeydown);
+    onScroll();
+
+    // View transitions swap the DOM; drop the document/window listeners with
+    // it so they do not stack up across navigations.
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('pointermove', onPointerMove);
+        document.removeEventListener('mouseleave', onPointerLeave);
+        nav.removeEventListener('transitionend', onTransitionEnd);
+        cancelAnimationFrame(resizeRaf);
+        document.removeEventListener('keydown', onKeydown);
+        document.documentElement.style.overflow = '';
+        delete document.documentElement.dataset.menuOpen;
+        window.clearTimeout(edgeStop);
+        edge?.destroy();
+      },
+      { once: true }
+    );
+  }
+
+  initNav();
+  document.addEventListener('astro:after-swap', initNav);
+</script>
+
+<script>
+  // Reading progress on blog posts. The ClientRouter keeps this module
+  // between pages, so the listeners are set once and look the line up
+  // afresh; the page height is cached and re-read on resize, so the scroll
+  // handler never forces a layout.
+  let maxScroll = 0;
+  let ticking = false;
+  const measure = () => {
+    maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  };
+  const update = () => {
+    ticking = false;
+    const bar = document.getElementById('sw-nav-progress');
+    if (!bar) return;
+    const pct = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    bar.style.setProperty('--read', String(pct));
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    },
+    { passive: true }
+  );
+  window.addEventListener('resize', measure, { passive: true });
+  new ResizeObserver(measure).observe(document.documentElement);
+  const start = () =>
+    requestAnimationFrame(() => {
+      measure();
+      update();
+    });
+  start();
+  document.addEventListener('astro:after-swap', start);
+</script>

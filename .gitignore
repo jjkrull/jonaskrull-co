@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vercel/
+.netlify/
+.wrangler/
+
+# Astro
+.astro/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Misc
+*.local
+*.tsbuildinfo
+
+# Pagefind
+public/pagefind/
+
+# Claude Code
+.claude/
+
+
+# npm lockfile (pnpm only)
+package-lock.json
+
+# Internal docs
+southwell-astro-boilerplate-docs.md
+southwell-astro-boilerplate-prd.md
+
+# Full-res mockup exports. Astro cannot optimise anything under public/ —
+# it is copied verbatim — so the working copies live in src/assets/ and these
+# 4096px originals stay local.
+public/work/

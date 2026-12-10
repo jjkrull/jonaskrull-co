@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- Placeholder mark: ink square, ice wordmark. Swap for a drawn logo when
+       one exists - this uses live text, so it renders in the viewer's sans. -->
+  <rect width="48" height="48" rx="10" fill="#0c1016"/>
+  <text
+    x="24"
+    y="25"
+    fill="#eef2f4"
+    font-family="Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    font-size="19"
+    font-weight="700"
+    letter-spacing="-1"
+    text-anchor="middle"
+    dominant-baseline="central"
+  >am/</text>
+</svg>

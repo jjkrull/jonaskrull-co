@@ -1,0 +1,416 @@
+---
+/**
+ * Reel
+ *
+ * The beat between the hero and the work: a statement headline, a short
+ * blurb, and the droplet that left the hero with you. It lands in the empty
+ * slot beside the copy; as the section pins, the copy scrolls away at native
+ * speed while the droplet blooms into a frame, peels out of its slot, tilts,
+ * and opens up to the full width of the shell — the dark statement card
+ * (StatementCard.astro), whose words light up as you keep scrolling — then
+ * folds back into the ball and releases it into the grid below.
+ *
+ * Structure, top to bottom:
+ *
+ *   .reel__runway   tall wrapper: 100vh stage + var(--reel-hold) of pinned
+ *                   scroll. The hold is the whole scroll budget of the effect.
+ *   .reel__stage    position: sticky; the 100vh frame everything sits in.
+ *   .reel__copy     headline, blurb and the EMPTY thumbnail slot. Translated
+ *                   up by the engine while pinned so it reads as scrolling.
+ *   .reel__full     the EMPTY full-width slot, centred in the stage.
+ *   static card     the fallback only: the statement card painted in the
+ *                   full slot when the engine cannot run. Live, the WebGL
+ *                   frame draws the card's ground and the overlay its words.
+ *   <canvas>        fixed to the viewport; the droplet and frame are drawn
+ *                   here, over the hero, the gap and the stage alike.
+ *
+ * The two slots are plain boxes: the WebGL quad is measured to them, so the
+ * layout stays CSS and the effect follows whatever the grid decides. Engine
+ * in src/scripts/reel/morph.ts; the hero publishes its droplet for it, see
+ * scripts/stage/rig.ts.
+ *
+ * Fallbacks, in order: no JS — the card sits in the full slot, fully lit, the
+ * thumbnail slot collapses. Reduced motion or no WebGL — same, decided in the
+ * script.
+ */
+import StatementCard from '@/components/site/StatementCard.astro';
+
+interface Props {
+  title?: string;
+  blurb?: string;
+  /** Extra pinned scroll, as a CSS length. Bigger = slower, longer morph. */
+  hold?: string;
+  class?: string;
+}
+
+const {
+  title = home.reel.title,
+  blurb = home.reel.blurb,
+  // Long enough to read the statement without dwelling: the card opens over
+  // the first fifth, the words light up over about a third (READ_* in morph.ts).
+  hold = '200vh',
+  class: className,
+} = Astro.props;
+import { home } from '@/config/theme.config';
+---
+
+<section class:list={['reel', className]} data-reel style={`--reel-hold-set: ${hold}`}>
+  <div class="reel__runway" data-reel-runway>
+    <div class="reel__stage shell" data-reel-stage>
+      <div class="reel__copy" data-reel-copy>
+        <header class="reel__head" data-reveal>
+          <h2 class="display-section m-0" data-reel-head>{title}</h2>
+          <p
+            class="text-foreground-secondary m-0 max-w-[380px] text-[18px] leading-[1.55] max-[800px]:text-base"
+          >
+            {blurb}
+          </p>
+        </header>
+        <div class="reel__thumb" data-reel-thumb aria-hidden="true"></div>
+      </div>
+
+      <div class="reel__fullwrap">
+        <div class="reel__full" data-reel-full>
+          <StatementCard surface />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {
+    /* Fixed to the viewport, not inside the stage: the droplet is drawn over
+      the hero and the gap before the stage ever pins. Outside the sticky,
+      overflow-hidden stage so nothing clips or re-parents it. */
+  }
+  <canvas class="reel__canvas" data-reel-canvas aria-hidden="true"></canvas>
+
+  {
+    /* Above the canvas, on the open frame's rectangle (the engine sizes it):
+      the statement card's words, lit by --reel-read as the hold scrolls on.
+      The frame underneath paints the card's ink. Hidden until the frame is
+      open, so nothing here is reachable before it can be seen. */
+  }
+  <div class="reel__overlay" data-reel-overlay>
+    <StatementCard />
+  </div>
+</section>
+
+<style>
+  /* "Latest projects" moves up into the empty end of the stage (after the
+     frame has closed) instead of starting below the fold after it. Only
+     with the live reel; between the section and the next sits the script. */
+  :global(:root.js) .reel:not([data-reel-mode='static']) + :global(script + section) {
+    margin-top: -45vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  .reel {
+    position: relative;
+    /* The prop arrives as an inline --reel-hold-set. Resolving it here, in
+       the stylesheet, is what lets the static mode below zero it: an inline
+       --reel-hold would beat any rule. */
+    --reel-hold: var(--reel-hold-set, 160vh);
+  }
+
+  .reel__runway {
+    /* The stage plus the pinned budget. */
+    height: calc(100vh + var(--reel-hold, 160vh));
+    height: calc(100svh + var(--reel-hold, 160vh));
+  }
+
+  .reel__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    /* Clip the copy as it leaves the top, exactly as the viewport would. */
+    overflow: hidden;
+  }
+
+  .reel__copy {
+    position: relative;
+    z-index: 1;
+    padding-top: 130px;
+    /* Written by the engine while pinned; never animated by CSS, so the
+       translate tracks the scroll 1:1 with no easing of its own. */
+    will-change: transform;
+  }
+
+  .reel__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  /* The headline shares its row with the blurb, and the shell stops growing
+     at --shell-max while the section size keeps climbing to 116px. Past
+     ~1740px that pushed the headline onto two lines, which
+     the ball's landing also relies on being one. 94px is the largest size
+     the line fits at in the capped shell (924px next to the blurb). */
+  .reel__head h2 {
+    font-size: clamp(46px, 4.2vw + 24px, 94px);
+  }
+
+  /* On a phone it steps down with the rest of the section scale, under the
+     hero's H1 (see .display-section in southwell.css). */
+  @media (max-width: 700px) {
+    .reel__head h2 {
+      font-size: clamp(24px, 7.6vw, 46px);
+    }
+  }
+
+  /* The empty slot the picture starts in. 5/12 of the shell, like the lead
+     column of the grid below. It only defines a rectangle. */
+  .reel__thumb {
+    width: calc(5 / 12 * 100% - 10px);
+    aspect-ratio: 16 / 9;
+    margin-top: 56px;
+    border-radius: var(--radius-lg);
+  }
+
+  .reel__fullwrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--gutter);
+    pointer-events: none;
+  }
+
+  /* The slot the picture ends in: the width of the shell, capped so a very
+     wide viewport still shows the whole frame with air above and below. */
+  .reel__full {
+    position: relative;
+    width: min(100%, calc(78vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--work-media-bg, var(--color-background-secondary));
+  }
+
+  /* Above the page, below the nav (55/60). Pointer events pass through: the
+     engine listens on the window and works out for itself what was hit. */
+  .reel__canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 40;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  /* While the menu is open the engine rests, and a ball frozen mid-journey
+     should not show through the dimmed strip under the sheet: the canvas
+     and the words on the frame step out until the menu closes. */
+  :global(html[data-menu-open='true']) .reel__canvas,
+  :global(html[data-menu-open='true']) .reel[data-reel-open] .reel__overlay {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  /* --- the words on the open frame ------------------------------------ */
+  .reel__overlay {
+    position: fixed;
+    z-index: 41;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.45s var(--ease-sw),
+      visibility 0s 0.45s;
+  }
+
+  .reel[data-reel-open] .reel__overlay {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.3s var(--ease-sw),
+      visibility 0s;
+  }
+
+  /* The overlay and the full slot are what the card is sized against. */
+  .reel__overlay,
+  .reel__full {
+    container-type: size;
+  }
+
+  /* --- modes ------------------------------------------------------------- */
+  /* The painted card is the fallback. Live (or before the script has picked
+     a mode) the WebGL frame and the overlay show it instead, so the static
+     copy steps out of layout and out of the accessibility tree. */
+  :global(html.js) .reel:not([data-reel-mode='static']) .reel__full > :global(.stmt) {
+    display: none;
+  }
+
+  /* And the other way round: with no engine there is nothing to open. */
+  :global(html:not(.js)) .reel__overlay,
+  .reel[data-reel-mode='static'] .reel__overlay {
+    display: none;
+  }
+
+  /* Live, the full slot is only a measuring box: its backdrop would otherwise
+     sit behind the copy as a plain grey frame the whole time. */
+  .reel[data-reel-mode='live'] .reel__full {
+    background: transparent;
+  }
+
+  /* Static (no JS, reduced motion, no WebGL): no canvas, no travelling slot,
+     the card simply sits in the full frame, fully lit, and the pinned budget
+     goes. */
+  :global(html:not(.js)) .reel,
+  .reel[data-reel-mode='static'] {
+    --reel-hold: 0px;
+  }
+
+  :global(html:not(.js)) .reel__canvas,
+  .reel[data-reel-mode='static'] .reel__canvas,
+  :global(html:not(.js)) .reel__thumb,
+  .reel[data-reel-mode='static'] .reel__thumb {
+    display: none;
+  }
+
+  :global(html:not(.js)) .reel__runway,
+  .reel[data-reel-mode='static'] .reel__runway,
+  :global(html:not(.js)) .reel__stage,
+  .reel[data-reel-mode='static'] .reel__stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
+  :global(html:not(.js)) .reel__fullwrap,
+  .reel[data-reel-mode='static'] .reel__fullwrap {
+    position: relative;
+    inset: auto;
+    padding: 56px 0 0;
+  }
+
+  @media (max-width: 800px) {
+    .reel__copy {
+      padding-top: 90px;
+    }
+
+    .reel__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .reel__thumb {
+      width: 62%;
+      margin-top: 36px;
+    }
+
+    /* Portrait on a narrow screen: a 16:9 frame this wide is too short to
+       hold the scene and the words beneath it. The scene pulls its camera
+       back to fit the taller aspect. */
+    .reel__full {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 78svh;
+    }
+  }
+</style>
+
+<script>
+  /* Boots the morph engine for the reel on this page.
+
+     Lazy on two counts: the engine (and three) is only imported once the
+     section is within a viewport of the fold, and it only renders while the
+     stage is on screen. Reduced motion and no-WebGL fall back to the static
+     mode, which the stylesheet handles.
+
+     One engine per document: built on astro:page-load, torn down before the
+     swap so its observers and GL context never outlive their DOM. */
+  import type { ReelMorph } from '@/scripts/reel/morph';
+  import { canRunScenes } from '@/scripts/gpu';
+
+  let engine: ReelMorph | null = null;
+  let observer: IntersectionObserver | null = null;
+
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-reel]');
+    if (!root) return;
+
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-reel-canvas]');
+    const stage = root.querySelector<HTMLElement>('[data-reel-stage]');
+    const runway = root.querySelector<HTMLElement>('[data-reel-runway]');
+    const thumb = root.querySelector<HTMLElement>('[data-reel-thumb]');
+    const full = root.querySelector<HTMLElement>('[data-reel-full]');
+    const copy = root.querySelector<HTMLElement>('[data-reel-copy]');
+    if (!canvas || !stage || !runway || !thumb || !full) return;
+
+    // The work grid's lead card waits to be delivered by the droplet. With
+    // no engine to do that, or when the page opens already past the reel,
+    // it simply shows; the engine keeps that in step once it runs.
+    const lead = document.querySelector<HTMLElement>('[data-work-grid] .card[data-deliver]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // No graphics chip (software WebGL) counts as no WebGL: see scripts/gpu.ts.
+    // ?force3d=1 skips the GPU check (screenshots with software WebGL).
+    const force3d = new URLSearchParams(location.search).get('force3d') === '1';
+    if (reduced || (!canRunScenes() && !force3d)) {
+      root.dataset.reelMode = 'static';
+      lead?.classList.add('is-in');
+      return;
+    }
+
+    root.dataset.reelMode = 'live';
+    if (lead && runway.getBoundingClientRect().bottom < 0) lead.classList.add('is-in');
+
+    observer = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer?.disconnect();
+        observer = null;
+        const { createReelMorph } = await import('@/scripts/reel/morph');
+        // The page may have swapped while three was loading.
+        if (!root.isConnected) return;
+        const lenis = window.__lenis;
+        engine = createReelMorph({
+          canvas,
+          root,
+          stage,
+          runway,
+          thumb,
+          full,
+          copy: copy ?? undefined,
+          // The hero: where the droplet emerges, what it lands on, and where
+          // the --hero-* palette hooks live.
+          heroPanel: document.querySelector<HTMLElement>('.hero__render'),
+          heroFloor: document.querySelector<HTMLElement>('.hero__foot'),
+          heroBaseline: document.querySelector<HTMLElement>('.hero__baseline'),
+          heroHead: document.querySelector<HTMLElement>('.hero__headline'),
+          reelHead: root.querySelector<HTMLElement>('[data-reel-head]'),
+          paletteScope: document.querySelector<HTMLElement>('.hero'),
+          // The words on the open frame.
+          overlay: root.querySelector<HTMLElement>('[data-reel-overlay]'),
+          // Where the ball ends up: bouncing on the Work heading into the
+          // card the grid marked for delivery.
+          workHead: document.querySelector<HTMLElement>('#work'),
+          leadCard: document.querySelector<HTMLElement>('[data-work-grid] .card[data-deliver]'),
+          radius: parseFloat(getComputedStyle(full).borderRadius) || 16,
+          // Lenis's velocity is the value the page is drawn at, so the bend
+          // can never disagree with the scroll. Falls back to a scroll delta.
+          velocity: lenis ? () => Math.max(-1, Math.min(1, lenis.velocity / 42)) : undefined,
+        });
+        engine.start();
+      },
+      { rootMargin: '100% 0px' }
+    );
+    observer.observe(root);
+  }
+
+  function teardown() {
+    observer?.disconnect();
+    observer = null;
+    engine?.destroy();
+    engine = null;
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', teardown);
+</script>

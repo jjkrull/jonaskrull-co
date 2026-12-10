@@ -1,0 +1,29 @@
+---
+/**
+ * Rahmen für Impressum und Datenschutz: deutsche Rechtstexte auf der sonst
+ * englischen Seite, daher lang="de" am Inhalt.
+ */
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import SectionHead from '@/components/sections/SectionHead.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  blurb: string;
+}
+const { title, description, blurb } = Astro.props;
+---
+
+<SiteLayout title={title} description={description}>
+  <header class="shell pt-[180px] max-[800px]:pt-[130px]" lang="de">
+    <SectionHead as="h1" title={title} blurb={blurb} />
+  </header>
+
+  <section class="shell mt-16 max-[800px]:mt-10" lang="de">
+    <div class="prose prose-lg max-w-[68ch] dark:prose-invert" data-reveal-content>
+      <slot />
+    </div>
+  </section>
+
+  <div class="pb-[120px] max-[800px]:pb-[80px]"></div>
+</SiteLayout>

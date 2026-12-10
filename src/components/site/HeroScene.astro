@@ -1,0 +1,78 @@
+---
+/**
+ * HeroScene
+ *
+ * The box the hero's live 3D stage renders into (scripts/stage/rig.ts), plus
+ * the follow spot over the page (scripts/stage/follow-spot.ts).
+ * The scene loads only where it can run: on a device without a graphics
+ * chip (scripts/gpu.ts) nothing is downloaded and the poster under this box
+ * stays as the hero. Elsewhere the scene module, and three.js with it, is
+ * fetched once the browser is idle, and fades in over the poster.
+ */
+---
+
+<div class="hero-scene" data-hero-scene>
+  <canvas></canvas>
+</div>
+
+<style>
+  .hero-scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  .hero-scene:global(.is-ready) {
+    opacity: 1;
+  }
+
+  .hero-scene canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  import { canRunScenes } from '@/scripts/gpu';
+
+  let teardown: (() => void) | null = null;
+
+  /** ?force3d=1 skips the GPU check (screenshots in a container with software WebGL). */
+  const force3d = () => new URLSearchParams(location.search).get('force3d') === '1';
+
+  function setup() {
+    const wrap = document.querySelector<HTMLElement>('[data-hero-scene]');
+    const canvas = wrap?.querySelector('canvas');
+    if (!wrap || !canvas || !(canRunScenes() || force3d())) return;
+
+    const start = async () => {
+      const [{ mountRig }, { mountFollowSpot }] = await Promise.all([
+        import('@/scripts/stage/rig'),
+        import('@/scripts/stage/follow-spot'),
+      ]);
+      // The page may have moved on while the modules were loading.
+      if (!wrap.isConnected) return;
+      wrap.closest('.hero')?.classList.add('has-scene');
+      const offRig = mountRig(wrap, canvas);
+      const offSpot = mountFollowSpot();
+      teardown = () => {
+        offSpot();
+        offRig();
+      };
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void start(), { timeout: 2000 });
+    else setTimeout(() => void start(), 200);
+  }
+
+  function cleanup() {
+    teardown?.();
+    teardown = null;
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', cleanup);
+</script>

@@ -1,0 +1,43 @@
+{
+  "title": "Lighting Design & Technical Production in Frankfurt",
+  "hero": {
+    "line1": "Lighting design",
+    "line2": {
+      "start": "and",
+      "accent": "technical production"
+    },
+    "line3": "for live events.",
+    "intro": "I'm Jonas Krull, a lighting designer, production manager and network engineer in Frankfurt am Main. I plan, build and run the technical side of trade fair stands, shows and events."
+  },
+  "reel": {
+    "title": "From the first case to the last truck.",
+    "blurb": "Lighting, network and crew in one pair of hands, from planning to the live show."
+  },
+  "statement": {
+    "label": "What drives me",
+    "phrases": [
+      {
+        "text": "Making events"
+      },
+      {
+        "text": "look stunning",
+        "accent": true
+      },
+      {
+        "text": "and"
+      },
+      {
+        "text": "run flawlessly",
+        "accent": true
+      },
+      {
+        "text": "— that is the work I enjoy most."
+      }
+    ],
+    "button": "More about me"
+  },
+  "projects": {
+    "title": "Latest projects",
+    "blurb": "Trade fairs, shows and productions from the last years."
+  }
+}

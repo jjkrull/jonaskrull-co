@@ -1,0 +1,123 @@
+---
+import PostCard from './PostCard.astro';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  currentSlug: string;
+  tags: string[];
+  locale?: string;
+  maxPosts?: number;
+}
+
+const { currentSlug, tags, locale = lang, maxPosts = 3 } = Astro.props;
+
+// All published posts in the same language folder
+const allPosts = await getCollection('blog', ({ id, data }) => {
+  return postLanguage(id) === locale && (import.meta.env.PROD ? data.draft !== true : true);
+});
+
+// Filter to find posts with matching tags
+const relatedPosts = allPosts
+  .filter((post) => {
+    // Exclude current post
+    if (post.id === currentSlug || post.id.endsWith(`/${currentSlug}`)) return false;
+
+    // Must have at least one matching tag
+    if (!tags.length) return false;
+    return post.data.tags.some((tag) => tags.includes(tag));
+  })
+  // Sort by number of matching tags, then by date
+  .sort((a, b) => {
+    const aMatches = a.data.tags.filter((tag) => tags.includes(tag)).length;
+    const bMatches = b.data.tags.filter((tag) => tags.includes(tag)).length;
+
+    if (bMatches !== aMatches) return bMatches - aMatches;
+    return b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf();
+  })
+  .slice(0, maxPosts);
+
+import { t, lang } from '@/i18n';
+import { postLanguage } from '@/lib/posts';
+---
+
+{
+  relatedPosts.length > 0 && (
+    <section class:list={['related', relatedPosts.length === 4 && 'related--four']}>
+      <h2 class="related__title">{t.blog.related}</h2>
+      <ul class:list={['related__list', `related__list--${relatedPosts.length}`]}>
+        {relatedPosts.map((post, i) => (
+          <li data-reveal data-reveal-delay={i * 0.1}>
+            <PostCard post={post} compact={relatedPosts.length > 1} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  /* On the second ground under the post (BlogLayout), which marks where
+     it starts, so no rule above it. */
+  .related {
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+
+  /* Up to three: the width of the post's column (max-w-6xl less its
+     padding), centred, as the cards have always had. Four: the page's full
+     width, in line with the homepage's four blog cards (Hans's choice). */
+  .related:not(.related--four) {
+    max-width: calc(72rem - 48px);
+    margin-inline: auto;
+  }
+
+  .related--four .related__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 1179px) {
+    .related--four .related__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 800px) {
+    .related--four .related__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .related__title {
+    margin: 0 0 32px;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    letter-spacing: var(--display-tracking);
+    text-transform: var(--display-case);
+  }
+
+  .related__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* One related post: a wide card, like the homepage's single post. Two: a
+     pair. */
+  .related__list--1 {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 860px;
+  }
+
+  .related__list--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 900px) {
+    .related__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

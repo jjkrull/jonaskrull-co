@@ -1,0 +1,91 @@
+---
+/**
+ * SiteLayout
+ *
+ * Every page on the site uses this. It is BaseLayout (head, SEO, JSON-LD,
+ * analytics, consent, view transitions) plus the studio's own nav and footer.
+ *
+ * Velocity ships PageLayout / MarketingLayout / LandingLayout, which wire up
+ * the stock Header and Footer. This design has neither, so those layouts go
+ * unused here.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Nav from '@/components/site/Nav.astro';
+import Footer from '@/components/site/Footer.astro';
+import BackToTop from '@/components/site/BackToTop.astro';
+import FontSwitcher from '@/components/dev/FontSwitcher.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  article?: {
+    publishedTime?: Date;
+    modifiedTime?: Date;
+    authors?: string[];
+    tags?: string[];
+  };
+  noindex?: boolean;
+  nofollow?: boolean;
+  includeOrgSchema?: boolean;
+  /** Client name shown after the wordmark's slash. Work case studies only. */
+  navContext?: string;
+  /** The page opens on a dark full-bleed image, so the nav must go light. */
+  navOverMedia?: boolean;
+  /** A reading-progress line under the header (single projects). */
+  navProgress?: boolean;
+  /** The whole page sits on ink, so the frosted bar must frost to ink too. */
+  navTone?: 'dark';
+  /** The page's last section is on the second ground, which in dark mode
+   *  is the footer's grey: the footer takes the darker ground instead. */
+  footerDeep?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  article,
+  noindex = false,
+  nofollow = false,
+  includeOrgSchema = false,
+  navContext,
+  navOverMedia = false,
+  navProgress = false,
+  navTone,
+  footerDeep = false,
+} = Astro.props;
+
+// Dev-only display-font switcher, rendered below.
+//
+// It has to be a static import: Astro collects a component's scoped styles and
+// scripts by analysing imports at build time, and a dynamic import skips that
+// pipeline entirely — the markup renders, but with no CSS, no JS and no fonts.
+const showFontSwitcher = import.meta.env.DEV;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={image}
+  imageAlt={imageAlt}
+  article={article}
+  noindex={noindex}
+  nofollow={nofollow}
+  includeOrgSchema={includeOrgSchema}
+>
+  <Nav slot="header" context={navContext} overMedia={navOverMedia} tone={navTone} progress={navProgress} />
+  <slot />
+  <Footer slot="footer" deep={footerDeep} />
+  <BackToTop slot="footer" />
+  {showFontSwitcher && <FontSwitcher slot="footer" />}
+</BaseLayout>
+
+<!-- Inertial scrolling and every arrival/hover animation. Hoisted and bundled
+     once; see src/scripts/smooth-scroll.ts and src/scripts/motion/. -->
+<script>
+  import '@/scripts/smooth-scroll';
+  import '@/scripts/motion';
+</script>

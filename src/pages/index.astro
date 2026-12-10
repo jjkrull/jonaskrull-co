@@ -1,0 +1,36 @@
+---
+/**
+ * Homepage
+ * URL: /
+ */
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Reel from '@/components/sections/Reel.astro';
+import WorkGrid from '@/components/sections/WorkGrid.astro';
+import Cta from '@/components/sections/Cta.astro';
+import Services from '@/components/sections/Services.astro';
+import { services } from '@/config/services.config';
+import siteConfig from '@/config/site.config';
+import { home } from '@/config/theme.config';
+---
+
+<SiteLayout
+  title={home.title}
+  description={siteConfig.description}
+  includeOrgSchema
+>
+  <Hero />
+  {/* The droplet lands beside the reel's headline and blooms into the
+      statement card (StatementCard.astro). */}
+  <Reel />
+  {
+    /* Six lands on a row boundary: the full-width lead over two rows, the
+      pattern's first segment (a large card beside two standard ones) over
+      two more, then a wide card beside a standard one on a fifth row. */
+  }
+  <WorkGrid count={6} deliverLead />
+  {/* Services: four rows, one open at a time (config/services.config.ts;
+      show: false removes them). */}
+  {services.show && <Services />}
+  <Cta />
+</SiteLayout>

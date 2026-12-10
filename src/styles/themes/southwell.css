@@ -1,0 +1,342 @@
+/* =============================================================================
+   Velocity Theme - Southwell Media
+   =============================================================================
+   "Ink on ice": #0c1016 on #eef2f4. Implements the Velocity theme contract, so
+   every stock Velocity component (Button, Card, Input, blog, forms) inherits
+   the studio palette without being restyled one by one.
+
+   Raw values come from tokens/primitives.css (--ink-*, --ice-*).
+
+   Dark mode flips the ground to ink and the type to ice. The identity is
+   already monochrome, so this reads as the same brand rather than a second one.
+   ============================================================================= */
+
+:root {
+  /* -------------------------------------------------------------------------
+     Semantic Tokens - Light Mode
+     ------------------------------------------------------------------------- */
+  --background: var(--ice-100);
+  --background-secondary: var(--ice-200);
+  --background-tertiary: var(--ice-300);
+  --background-elevated: #ffffff;
+
+  --foreground: var(--ink-950); /* 16.9:1 on ice — WCAG AAA */
+  --foreground-secondary: var(--ink-700); /*  9.4:1 on ice — WCAG AAA */
+  --foreground-muted: var(--ink-600); /*  6.1:1 on ice — WCAG AA  */
+  /* ink-500 measured 4.3:1 on ice-100 and 3.9:1 on ice-200, under AA for the
+     descriptions Velocity's form components set in it; ink-600 passes both. */
+  --foreground-subtle: var(--ink-600);
+
+  --border: rgb(12 16 22 / 0.09);
+  --border-strong: rgb(12 16 22 / 0.18);
+  --border-subtle: rgb(12 16 22 / 0.05);
+
+  /* Ink is the primary. The one colour on the site is the droplet that falls
+     out of the hero and travels down the page (scripts/hero-scene.ts, reel/morph.ts),
+     in electric violet — a nod to Astro's purple, deeper and less sweet. */
+  --hero-accent: var(--orbit-text);
+  /* The same violet lifted for text and marks on ink (7:1); #7c3aed itself is
+     only 3.4:1 there. */
+  --hero-accent-on-ink: var(--orbit-on-ink);
+  /* The statement card the droplet blooms into (StatementCard.astro): its ink
+     ground, and the violet its key phrases are set in (4.5:1 on that ink, so
+     it holds at phone sizes too). */
+  --reel-card-bg: var(--ink-950);
+  --statement-accent: var(--orbit-on-dark);
+
+  --primary: var(--ink-950);
+  --primary-hover: var(--ink-800);
+  --primary-foreground: var(--ice-100);
+
+  --secondary: var(--ice-200);
+  --secondary-hover: var(--ice-300);
+  --secondary-foreground: var(--ink-950);
+
+  --accent: var(--ink-950);
+  --accent-hover: var(--ink-800);
+  --accent-light: var(--ice-300);
+
+  --muted: var(--ice-200);
+  --muted-foreground: var(--ink-600);
+
+  --card: #ffffff;
+  --card-border: rgb(12 16 22 / 0.07);
+
+  --input-bg: #ffffff;
+  --input-border: rgb(12 16 22 / 0.18);
+  --input-focus: var(--ink-950);
+
+  --ring: var(--ink-950);
+
+  /* The darker red: --error is 3.5:1 on the page, too faint for an error
+     message; this one passes 4.5:1, and white text on it passes too. */
+  --destructive: var(--error-foreground);
+  --destructive-foreground: var(--ice-100);
+  /* Green set as text ("Message sent", a rising trend): the primitive is
+     2.3:1 on white, the dark green passes. */
+  --success: var(--success-foreground);
+
+  --gradient-start: var(--ice-200);
+  --gradient-end: var(--ice-100);
+
+  /* -------------------------------------------------------------------------
+     Inverted Section — the dark rounded footer, and anything else that wants
+     to sit on ink while the page is on ice.
+     ------------------------------------------------------------------------- */
+  --surface-invert: var(--ink-950);
+  --surface-invert-secondary: var(--ink-900);
+  --surface-invert-tertiary: var(--ink-800);
+  --on-invert: var(--ice-100); /* 16.9:1 on ink — WCAG AAA */
+  --on-invert-secondary: var(--ice-400); /* 11.1:1 on ink — WCAG AAA */
+  /* ink-500 is 3.8:1 on ink-900, the inverted panels' ground. */
+  --on-invert-muted: var(--ice-500);
+  --border-invert: rgb(238 242 244 / 0.14);
+  --border-invert-strong: rgb(238 242 244 / 0.3);
+
+  /* -------------------------------------------------------------------------
+     Typography
+     Outfit for headlines, Archivo for body and UI, IBM Plex Mono for the
+     eyebrow and meta labels.
+     ------------------------------------------------------------------------- */
+  --theme-font-sans: 'Archivo Variable', 'Archivo', system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Display face. This one line changes every headline on the site.
+     Outfit: near-monoline geometric, open and even at large sizes — the
+     opposite of the crowding Archivo showed at display scale. */
+  --theme-font-display: 'Outfit Variable', 'Outfit', var(--theme-font-sans);
+  --theme-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, 'SF Mono',
+    Menlo, Consolas, monospace;
+
+  --theme-heading-weight: 600;
+  --theme-heading-tracking: -0.03em;
+  --theme-body-leading: 1.6;
+
+  /* -------------------------------------------------------------------------
+     Display type
+     Every headline reads off these two values, so a face can be retuned
+     without touching a single component. The prototype ran weight 600 at
+     -0.055em; that tracking is tight enough to be worth suspecting before
+     the typeface is.
+     ------------------------------------------------------------------------- */
+  --display-weight: 600;
+  --display-tracking: -0.04em;
+
+  /* Headings are set lowercase. Set this to `none` to get the copy back as
+     written. The mono eyebrow labels (DIGITAL EXPERIENCE, MENU, SAY HI) stay
+     uppercase on purpose — the two cases are the contrast the system runs on,
+     so change this one and leave .label-mono alone. */
+  --display-case: lowercase;
+
+  /* -------------------------------------------------------------------------
+     The emphasised word inside a display line — the "our" in "builds our
+     story", the "a stranger" in the sign-off.
+
+     A face with a true italic uses it. A face without one must NOT fall back
+     to font-style: italic — the browser shears the uprights, and at 168px
+     that is unmistakable. Those faces drop weight instead, and a face with a
+     width axis can narrow as well.
+     ------------------------------------------------------------------------- */
+  /* Outfit ships no italic, so emphasis is a weight drop. */
+  /* -------------------------------------------------------------------------
+     Hero treatment
+     Which HeroVisual layer is showing. Exactly one should be 1. Setting them
+     all to 0 and --hero-panel-display to none gives a type-only hero, which is
+     a real option rather than an empty state.
+     ------------------------------------------------------------------------- */
+  --hv-mesh: 1;
+  --hv-grid: 0;
+  --hv-duotone: 0;
+  --hero-panel-display: block;
+  --hero-headline-pull: -0.52em;
+  --hero-headline-pull-sm: -0.4em;
+  /* Leading of the two-line hero headline on desktop and tablet (phones
+     have their own in Hero.astro). 0.95 keeps the p of "developer" clear of
+     the f of "beautiful" below it, which touched at 0.88 (Hans's choice). */
+  --hero-leading: 0.95;
+
+  --display-em-style: normal;
+  --display-em-weight: 300;
+  --display-em-stretch: 100%;
+  --display-em-tracking: -0.03em;
+
+  /* -------------------------------------------------------------------------
+     Shadows — tinted with ink rather than pure black, so they sit on ice
+     without going muddy.
+     ------------------------------------------------------------------------- */
+  --theme-shadow-sm: 0 1px 2px rgb(12 16 22 / 0.06);
+  --theme-shadow-md: 0 4px 12px rgb(12 16 22 / 0.08);
+  --theme-shadow-lg: 0 10px 30px rgb(12 16 22 / 0.14);
+  --theme-shadow-xl: 0 24px 60px rgb(12 16 22 / 0.18);
+
+  /* -------------------------------------------------------------------------
+     Border Radii — the prototype's actual corner language.
+     ------------------------------------------------------------------------- */
+  --theme-radius-sm: 6px;
+  --theme-radius-md: 10px;
+  --theme-radius-lg: 14px;
+  --theme-radius-xl: 18px;
+  --theme-radius-full: 9999px;
+
+  /* -------------------------------------------------------------------------
+     Component tier — service card colourways
+     The four stacking cards each take a different ground so the pile reads as
+     four things rather than one long panel. Card 03 deliberately breaks to ink.
+
+     Each ground also carries two translucent glows and a light direction, so
+     the pile reads as four temperatures rather than four greys. Tints sit at
+     roughly 5-10% saturation — enough to feel, not enough to make the site
+     colourful. `-grain` scales the noise overlay: dark grounds swallow it, so
+     they get more of it.
+
+       01 white — white, a soft violet glow from the top-left
+       02 mid   — lavender, violet glow from the bottom-right
+       03 ink   — ink, violet pooling from the top-right
+       04 shade — deep violet, lit from the bottom-left
+     ------------------------------------------------------------------------- */
+  /* The nav's contextual label — the client name after the wordmark slash.
+     The droplet's violet on ice (5.1:1); the lifted violet on ink. */
+  --nav-context: var(--hero-accent);
+  /* For use over a dark hero image or on ink. */
+  --nav-context-on-media: var(--hero-accent-on-ink);
+
+
+  /* Component tier - work card media well. Deeper than the page so an empty
+     card still reads as an image slot rather than a gap. */
+  --work-media-bg: var(--ice-500);
+
+  /* Work cards rest desaturated and dimmed, and come up to full colour on
+     hover. On a monochrome identity that means colour only ever appears on
+     intent, and the grid reads as one surface instead of eleven competing
+     photographs. */
+  --work-rest-grayscale: 1;
+  --work-rest-opacity: 0.62;
+  --work-rest-contrast: 1.05;
+
+  /* -------------------------------------------------------------------------
+     Brand ramp override
+     Velocity primitives ship an International Orange brand scale. This studio
+     has no accent colour - the brand IS the ink - so the ramp is remapped onto
+     ice-to-ink. Every stock Velocity component that reaches for brand-500
+     (badges, icon wells, blog cards) lands on-brand without being touched.
+     ------------------------------------------------------------------------- */
+  --brand-50: var(--ice-50);
+  --brand-100: var(--ice-100);
+  --brand-200: var(--ice-200);
+  --brand-300: var(--ice-300);
+  --brand-400: var(--ice-500);
+  --brand-500: var(--ink-950);
+  --brand-600: var(--ink-900);
+  --brand-700: var(--ink-800);
+  --brand-800: var(--ink-700);
+  --brand-900: var(--ink-600);
+}
+
+/* -------------------------------------------------------------------------
+   Dark Mode — ink ground, ice type.
+   ------------------------------------------------------------------------- */
+.dark {
+  /* The brand colour on the dark page: shades with enough contrast on ink
+     (lib/brand.ts). For the default violet these are the designed ones. */
+  --hero-accent: var(--orbit-mark-dark);
+  /* Text in dark mode: neutral greys, like the dark backgrounds (Hans's
+     choice). The first three keep the brightness of the cool ice greys they
+     replace; the faintest is lifted to 4.5:1 on the footer as well. */
+  --text-dark-1: #f1f1f1;
+  --text-dark-2: #d1d1d1;
+  --text-dark-3: #bababa;
+  --text-dark-4: #7f7f7f;
+
+  --background: var(--ink-950);
+  --background-secondary: var(--ink-900);
+  --background-tertiary: var(--ink-800);
+  --background-elevated: var(--ink-900);
+
+  --foreground: var(--text-dark-1); /* 17.1:1 on ink — WCAG AAA */
+  --foreground-secondary: var(--text-dark-2); /* 12.6:1 on ink — WCAG AAA */
+  --foreground-muted: var(--text-dark-3); /*  9.9:1 on ink — WCAG AAA */
+  --foreground-subtle: var(--text-dark-4); /*  4.8:1 on ink, 4.5:1 on the footer — WCAG AA */
+
+  --border: rgb(238 242 244 / 0.14);
+  --border-strong: rgb(238 242 244 / 0.3);
+  --border-subtle: rgb(238 242 244 / 0.08);
+
+  --primary: var(--text-dark-1);
+  --primary-hover: #ffffff;
+  --primary-foreground: var(--ink-950);
+
+  --secondary: var(--ink-800);
+  --secondary-hover: var(--ink-700);
+  --secondary-foreground: var(--text-dark-1);
+
+  --accent: var(--text-dark-1);
+  --accent-hover: #ffffff;
+  --accent-light: var(--ink-800);
+
+  --muted: var(--ink-800);
+  --muted-foreground: var(--text-dark-3);
+
+  --card: var(--ink-900);
+  --card-border: rgb(238 242 244 / 0.12);
+
+  --input-bg: var(--ink-900);
+  --input-border: rgb(238 242 244 / 0.24);
+  --input-focus: var(--text-dark-1);
+
+  --ring: var(--text-dark-1);
+
+  --destructive: oklch(65% 0.22 25);
+  /* White on this red is 3.2:1; ink passes. */
+  --destructive-foreground: var(--ink-950);
+
+  --gradient-start: var(--ink-900);
+  --gradient-end: var(--ink-950);
+
+  --success: oklch(72.3% 0.19 145);
+  --success-light: oklch(25% 0.05 145);
+  /* Text on success-light: the light theme's dark green is 1.5:1 on it. */
+  --success-foreground: oklch(85% 0.15 145);
+  --warning-light: oklch(25% 0.05 85);
+  --error-light: oklch(25% 0.05 25);
+
+  /* On an ink page the "inverted" surface is the one that lifts off it. */
+  --surface-invert: var(--ink-900);
+  --surface-invert-secondary: var(--ink-800);
+  --surface-invert-tertiary: var(--ink-700);
+  --on-invert: var(--text-dark-1);
+  --on-invert-secondary: var(--text-dark-2);
+  --on-invert-muted: var(--text-dark-3);
+  --border-invert: rgb(238 242 244 / 0.14);
+  --border-invert-strong: rgb(238 242 244 / 0.3);
+
+  --theme-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
+  --theme-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --theme-shadow-lg: 0 10px 30px rgb(0 0 0 / 0.55);
+  --theme-shadow-xl: 0 24px 60px rgb(0 0 0 / 0.6);
+
+  /* Service cards in dark: the pile inverts, and card 03 still breaks the
+     pattern — it goes to ice while the others stay on ink. */
+  /* Lifted so it holds up on ink at the same perceived weight. */
+  --nav-context: var(--hero-accent-on-ink);
+
+  /* The quote card ("What drives me") lifts off the ink page one step, the
+     same step as the blog cards, or only its words would show. Both the
+     reel's 3D frame and the plain card read this. */
+  --reel-card-bg: var(--ink-900);
+
+
+  --work-media-bg: var(--ink-800);
+
+  /* The ramp inverts with the page. */
+  --brand-50: var(--ink-950);
+  --brand-100: var(--ink-900);
+  --brand-200: var(--ink-800);
+  --brand-300: var(--ink-700);
+  /* Velocity's components set text in brand-400 on the dark page, so it is
+     a light shade here (ink-500 was 3.2:1). */
+  --brand-400: var(--ice-400);
+  --brand-500: var(--ice-100);
+  --brand-600: var(--ice-200);
+  --brand-700: var(--ice-400);
+  --brand-800: var(--ice-500);
+  --brand-900: var(--ink-500);
+}

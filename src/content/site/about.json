@@ -1,0 +1,67 @@
+{
+  "description": "About Jonas Krull, lighting designer and technical production manager in Frankfurt am Main.",
+  "hero": {
+    "title": "Jonas Krull",
+    "intro": "Einzigartige Veranstaltungen, Messeauftritte und Inszenierungen mit professioneller technischer Unterstützung durch einen erfahrenen Produktionsmanager, IT- und Netzwerktechniker sowie Lichtdesigner. Setzen Sie auf zuverlässige technische Lösungen von Anfang bis Ende und beeindrucken Sie Ihre Kunden mit reibungslosen Abläufen und einem unvergesslichen Erlebnis. Als zertifizierter GrandMA3-Experte mit umfangreicher Erfahrung in der Planung, Einrichtung und Wartung von Beleuchtungssystemen und Netzwerken stehe ich Ihnen gerne zur Verfügung.",
+    "facts": [
+      {
+        "label": "Based in",
+        "value": "Frankfurt am Main"
+      },
+      {
+        "label": "Projects since",
+        "value": "2017"
+      },
+      {
+        "label": "Certified",
+        "value": "grandMA3"
+      },
+      {
+        "label": "Focus",
+        "value": "Trade fairs & events"
+      }
+    ],
+    "photoAlt": ""
+  },
+  "timeline": {
+    "label": "From the start to now",
+    "title": "Selected milestones",
+    "items": [
+      {
+        "year": "2019",
+        "text": "Sherlock"
+      },
+      {
+        "year": "2022",
+        "text": "Spain - Frankfurt Book Fair – Frankfurt Book Fair"
+      },
+      {
+        "year": "2023",
+        "text": "Duravit AG - ISH – ISH"
+      },
+      {
+        "year": "2025",
+        "text": "prolight+sound 2025"
+      },
+      {
+        "year": "2026",
+        "text": "Milan Design Week"
+      }
+    ]
+  },
+  "craft": {
+    "title": "Light, network and crew,",
+    "accent": "in one pair of hands",
+    "lead": "I look after the technical side of an event from start to finish.",
+    "text": "One person from the first plan to the last truck means nothing gets lost between lighting, network and crew."
+  },
+  "work": {
+    "label": "Recent work",
+    "title": "A few projects"
+  },
+  "tools": {
+    "label": "Tools",
+    "title": "What I work with",
+    "text": "grandMA3 consoles, moving lights and show networks."
+  }
+}
