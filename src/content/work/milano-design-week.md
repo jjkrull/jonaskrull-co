@@ -10,7 +10,7 @@ services:
   - Technical crew
   - Setup & teardown
 feature: ../../assets/work/milano-design-week/58d18416-6af3-43c7-8157-6a1353916b78_rwc_0x0x1448x1086.png
-pageHero: ../../assets/work/milano-design-week/Groß (IMG_9473 2).jpeg
+pageHero: ../../assets/work/milano-design-week/Groß (Unknown).jpeg
 coverAlt: Milan Design Week
 challenge: 'At Milan Design Week, I created the lighting design for a Duravit evening event together with avenion and ran the show live as the light operator. The concept turned the historic venue into a landmark for the night: the Duravit logo was projected onto the dome of the Palazzo Cordusio, sky beams made the location visible from far away, and a deep blue wash framed the DJ set on the balcony. I was also part of the setup and teardown crew, which gave me full ownership of the project from the first case on site to the last truck loaded.'
 video:
