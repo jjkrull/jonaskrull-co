@@ -153,6 +153,8 @@ const FOOT_IN_START = 0.46;
 const FOOT_IN_END = 0.54;
 const FOOT_OUT_START = 0.63;
 const FOOT_OUT_END = 0.67;
+/** The brake on the statement card starts here (stage/scroll-brake.ts, 'stmt'). */
+const STMT_BRAKE_START = 0.56;
 /** … it folds back into a ball over this one … */
 const CLOSE_START = 0.68;
 const CLOSE_END = 0.82;
@@ -678,8 +680,8 @@ export function createReelMorph(options: ReelMorphOptions): ReelMorph {
     const sY = window.scrollY;
     // Scroll brake (stage/scroll-brake.ts): the stretches where the light
     // does something worth watching, in document px. The fall into the
-    // headline, the trip to the reel's heading, the frame opening, the frame
-    // closing, and the flight through "Latest projects" to the lead card
+    // headline, the trip to the reel's heading, the frame opening, the statement
+    // card before it leaves, the frame closing, and the flight through "Latest projects" to the lead card
     // (not the empty approach before it).
     {
       const pin0 = runwayRect.top + sY;
@@ -688,6 +690,8 @@ export function createReelMorph(options: ReelMorphOptions): ReelMorph {
         { id: 'fall', a: EXIT_START * vh0, b: REST_END * vh0 },
         { id: 'reise', a: REST_END * vh0, b: pin0 },
         { id: 'open', a: pin0, b: pin0 + holdDistance * OPEN_SPAN },
+        // The statement card: from shortly after it is fully in until it has faded out.
+        { id: 'stmt', a: pin0 + holdDistance * STMT_BRAKE_START, b: pin0 + holdDistance * FOOT_OUT_END },
         { id: 'close', a: pin0 + holdDistance * CLOSE_START, b: pin0 + holdDistance * CLOSE_END },
       ];
       if (leadCard) {

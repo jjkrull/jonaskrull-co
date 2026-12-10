@@ -7,14 +7,15 @@
  * (smooth-scroll.ts). Touch stays native (Lenis syncTouch: false) and is not
  * braked.
  */
-export type ZoneId = 'fall' | 'reise' | 'open' | 'close' | 'work';
+export type ZoneId = 'fall' | 'reise' | 'open' | 'stmt' | 'close' | 'work';
 export type BrakeZone = { id: ZoneId; a: number; b: number };
 
 /** Speed factor inside a zone is 1 − STRENGTH (0.6 → 40 % of the input). */
 const STRENGTH = 0.6;
 
-/** Zones that brake (10.12.2026: opening and closing the reel frame scroll freely). */
-const ACTIVE = new Set<ZoneId>(['fall', 'reise', 'work']);
+/** Zones that brake (10.12.2026: opening and closing the reel frame scroll
+ *  freely; the statement card "What drives me" brakes before it leaves). */
+const ACTIVE = new Set<ZoneId>(['fall', 'reise', 'stmt', 'work']);
 
 /** Soft edges, in viewport heights. */
 const RAMP = 0.06;
