@@ -17,21 +17,24 @@
     "label": "What drives me",
     "phrases": [
       {
-        "text": "Making events"
+        "text": "Making events",
+        "accent": false
       },
       {
         "text": "look stunning",
         "accent": true
       },
       {
-        "text": "and"
+        "text": "and",
+        "accent": false
       },
       {
         "text": "run flawlessly",
         "accent": true
       },
       {
-        "text": "— that is the work I enjoy most."
+        "text": "— that is the work i enjoy most.",
+        "accent": false
       }
     ],
     "button": "More about me"
