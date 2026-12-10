@@ -4,9 +4,6 @@ Portfolio von Jonas Krull (Lichtdesign, technische Produktion). Astro 7 auf Basi
 des Themes [Astro Orbit](https://github.com/hansmartensdev/Astro-Orbit) (MIT, siehe
 `LICENSE`), statisch gebaut und über GitHub Pages ausgeliefert.
 
-Die zentrale Doku (Entscheidungen, Hosting, DNS, Gotchas) liegt im Wissens-Repo
-`jjkrull/kosmos` unter `docs/website-jonaskrull.md`.
-
 ## Inhalte pflegen
 
 - **CMS:** `https://jonaskrull.co/admin/` (Sveltia CMS, Konfiguration in
@@ -38,7 +35,7 @@ steuert `src/scripts/reel/morph.ts` zusammen mit `handoff.ts`.
 
 ## Bauen
 
-Auf k63 ohne lokales Node über Docker:
+Ohne lokales Node über Docker:
 
 ```sh
 ./run.sh "npx -y pnpm@10.28.2 install --frozen-lockfile"
