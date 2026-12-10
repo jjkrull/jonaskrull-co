@@ -1,9 +1,9 @@
 /**
  * Angaben für Impressum (§ 5 DDG) und Datenschutzerklärung.
  *
- * Die Anschrift muss ladungsfähig sein (kein Postfach, nicht „auf Anfrage“).
- * Solange hier `null` steht, zeigen beide Seiten einen sichtbaren Platzhalter
- * und der Build warnt: so geht die Seite nicht live.
+ * Entscheidung 10.12.2026: wie auf der alten Seite nur PLZ und Ort, keine
+ * Straße (§ 5 DDG verlangt eigentlich eine ladungsfähige Anschrift; trägt man
+ * `street` ein, erscheint sie auf beiden Seiten).
  */
 export interface Legal {
   /** Wer die Seite betreibt, wie im Geschäftsverkehr genannt */
@@ -24,7 +24,7 @@ export interface Legal {
 export const legal: Legal = {
   name: 'Jonas Krull',
   street: null,
-  city: null,
+  city: '60385 Frankfurt am Main',
   phone: null,
   vatId: null,
   authority: {
@@ -34,8 +34,3 @@ export const legal: Legal = {
   },
   privacyUpdated: '2026-12-10',
 };
-
-export const legalComplete = Boolean(legal.street && legal.city);
-if (!legalComplete) {
-  console.warn('[legal] Anschrift fehlt in src/config/legal.config.ts: Impressum und Datenschutz zeigen einen Platzhalter.');
-}

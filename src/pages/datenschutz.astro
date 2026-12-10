@@ -19,7 +19,6 @@ import { darkOnly } from '@/config/theme.config';
 import { legal } from '@/config/legal.config';
 
 const mail = `mailto:${siteConfig.email}`;
-const missing = '[Anschrift fehlt – src/config/legal.config.ts]';
 const updated = new Date(legal.privacyUpdated).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 
@@ -37,8 +36,8 @@ const updated = new Date(legal.privacyUpdated).toLocaleDateString('de-DE', { day
   <h2>Verantwortlicher</h2>
   <p>
     {legal.name}<br />
-    {legal.street ?? missing}<br />
-    {legal.city ?? ''}<br />
+    {legal.street && (<>{legal.street}<br /></>)}
+    {legal.city}<br />
     E-Mail: <a href={mail}>{siteConfig.email}</a>
   </p>
 

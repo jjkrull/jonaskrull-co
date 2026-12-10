@@ -8,7 +8,6 @@ import LegalPage from '@/components/site/LegalPage.astro';
 import siteConfig from '@/config/site.config';
 import { legal } from '@/config/legal.config';
 
-const missing = '[Anschrift fehlt – src/config/legal.config.ts]';
 ---
 
 <LegalPage title="Impressum" description="Impressum von jonaskrull.co: Anbieter und Kontakt nach § 5 DDG."
@@ -17,8 +16,8 @@ const missing = '[Anschrift fehlt – src/config/legal.config.ts]';
   <h2>Angaben gemäß § 5 DDG</h2>
   <p>
     {legal.name}<br />
-    {legal.street ?? missing}<br />
-    {legal.city ?? ''}
+    {legal.street && (<>{legal.street}<br /></>)}
+    {legal.city}
   </p>
 
   <h2>Kontakt</h2>
